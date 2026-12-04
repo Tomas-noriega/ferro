@@ -9,7 +9,7 @@
  */
 
 const BASE = import.meta.env.BASE_URL;
-export const MODEL_DIR = `${BASE}media/reel-lifts-3d/`;
+export const MODEL_DIR = `${BASE}media/ferro-3d/`;
 
 /* Three.js is loaded at runtime, so its objects are typed loosely here. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -35,7 +35,7 @@ export type Feature = {id: string; mesh: string; title: string; body: string; at
 
 /** The two hotspots in the confirmed manifest, anchored to the parts they describe. */
 export const FEATURES: Feature[] = [
-  {id: 'rim', mesh: 'Glowing rim', title: 'The icon frame', body: 'The camera frame from the Reel Lifts app icon.', at: 'top'},
+  {id: 'rim', mesh: 'Glowing rim', title: 'The icon frame', body: 'The camera frame from the Ferro app icon.', at: 'top'},
   {id: 'lifter', mesh: 'Male lifter', title: 'Record a reel', body: 'Film a set and the app tracks the bar or your body, rep by rep.', at: 'upper'},
 ];
 

@@ -2,19 +2,19 @@ import {useEffect, useRef, useState, type PointerEvent as ReactPointerEvent} fro
 import {brand, hero} from '../content';
 import {clamp, easeOutCubic, lerp, pinProgress, range, smoothstep} from '../lib/math';
 import {onFrame, scrollToY} from '../lib/scroll';
-import type {Stage} from '../lib/reelModel';
+import type {Stage} from '../lib/ferroModel';
 import {useReducedMotion} from '../hooks/useReducedMotion';
 import {ModelStage} from './ModelStage';
 
 /**
- * The unveiling. The confirmed 3D Reel Lifts sculpture (Mission 2) sits
+ * The unveiling. The confirmed 3D Ferro sculpture (Mission 2) sits
  * under a black gym towel on a chalk-white backdrop; the scroll (or the handle) pulls the cover off one corner, it
  * skews and slides away, and the title card hands over to the name plate.
  *
  *   0.00 – 0.06  title card: NO GUESSWORK. Just PRs., the handle
  *   0.06 – 0.50  the cover comes off
  *   0.45 – 0.55  title card clears
- *   0.55 – 0.85  name plate: REEL LIFTS, A COACH IN YOUR CAMERA, the slogan
+ *   0.55 – 0.85  name plate: FERRO, A COACH IN YOUR CAMERA, the slogan
  */
 
 const STAGE_VH = 320;

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
-  "projectName": "Reel Lifts",
-  "modelName": "Reel Lifts icon sculpture",
+  "projectName": "Ferro",
+  "modelName": "Ferro icon sculpture",
   "modelType": "Brand symbol",
   "confirmedAt": "2026-11-10T19:29:30.155Z",
   "dimensions": {
@@ -25,7 +25,7 @@
   },
   "background": "#0c0b09",
   "lighting": "Gold rim",
-  "description": "Reel Lifts is an iOS app that films top sets and meal photos, then uses AI to build lifting and eating plans. No guesswork. Just PRs.",
+  "description": "Ferro is an iOS app that films top sets and meal photos, then uses AI to build lifting and eating plans. No guesswork. Just PRs.",
   "hotspots": [
     {
       "name": "Glowing rim",

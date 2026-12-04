@@ -1,5 +1,5 @@
 /**
- * Every word on the page. Reel Lifts is Tomas Noriega's iPhone lifting app:
+ * Every word on the page. Ferro is Tomas Noriega's iPhone lifting app:
  * it films your sets, tracks the movement and coaches you from what you
  * actually lift. Everything here describes the real app.
  *
@@ -11,7 +11,7 @@
 const BASE = import.meta.env.BASE_URL;
 
 /**
- * The link to the iOS app. Leave appStoreUrl empty until Reel Lifts is on the
+ * The link to the iOS app. Leave appStoreUrl empty until Ferro is on the
  * App Store; every download button on the site then switches over by itself.
  * For Safari's App Store banner, set VITE_APP_STORE_ID when building (see
  * vite.config.ts).
@@ -24,8 +24,8 @@ export const app = {
 const live = app.appStoreUrl !== '';
 
 export const brand = {
-  name: 'Reel Lifts',
-  wordmark: 'REEL LIFTS',
+  name: 'Ferro',
+  wordmark: 'FERRO',
   tagline: ['Film your sets.', 'Get coached from them.'],
   /** Big outlined lettering on the hero. */
   big: 'PR',
@@ -33,7 +33,7 @@ export const brand = {
   ctaShort: live ? 'Download' : 'Get notified',
   ctaUrl: live
     ? app.appStoreUrl
-    : 'mailto:tomas.noriega@icloud.com?subject=Reel%20Lifts%20launch&body=Let%20me%20know%20when%20Reel%20Lifts%20is%20on%20the%20App%20Store.',
+    : 'mailto:tomas.noriega@icloud.com?subject=Ferro%20launch&body=Let%20me%20know%20when%20Ferro%20is%20on%20the%20App%20Store.',
   founderUrl: 'https://tomas-noriega.github.io/',
 };
 
@@ -46,11 +46,11 @@ export const nav = [
 
 export const hero = {
   image: `${BASE}media/icon.jpg`,
-  imageAlt: 'The Reel Lifts app icon: two lifters filming themselves inside a yellow camera frame.',
+  imageAlt: 'The Ferro app icon: two lifters filming themselves inside a yellow camera frame.',
   title: ['No guesswork.', 'Just PRs.'],
-  body: 'Film a set on your iPhone. Reel Lifts follows the bar or your body, counts your reps, measures bar path and speed, and coaches you from what you actually lifted.',
+  body: 'Film a set on your iPhone. Ferro follows the bar or your body, counts your reps, measures bar path and speed, and coaches you from what you actually lifted.',
   handle: 'Pull the cover',
-  model: ['Reel Lifts', 'A coach in your camera'],
+  model: ['Ferro', 'A coach in your camera'],
   slogan: ['Film the set,', 'lift what it tells you'],
   note: `An iPhone lifting app for beginners, gym regulars and powerlifters. ${app.platform}.`,
 };
@@ -70,7 +70,7 @@ export const details: {eyebrow: string; heading: string; image: string; imageAlt
   eyebrow: 'Record a reel',
   heading: 'Film a set. Get the breakdown.',
   image: `${BASE}media/analysis.svg`,
-  imageAlt: 'An illustrative Reel Lifts video analysis: plate and body tracking, rep count with bar speed, reps in reserve, and form tips.',
+  imageAlt: 'An illustrative Ferro video analysis: plate and body tracking, rep count with bar speed, reps in reserve, and form tips.',
   items: [
     {id: 'track', label: '01', title: 'Finds the bar', body: 'On a barbell lift the app finds the plate and locks on. For dumbbells, cables and machines it follows your body instead.', x: 25, y: 25, image: `${BASE}media/track.svg`},
     {id: 'speed', label: '02', title: 'Reps, path, speed', body: 'Every rep gets counted, with the bar path and how fast each rep moved. iPhones with LiDAR measure real distances too.', x: 75, y: 25, image: `${BASE}media/speed.svg`},
@@ -82,7 +82,7 @@ export const details: {eyebrow: string; heading: string; image: string; imageAlt
 /** A training day with the app, hours on a 24h clock. */
 export const day = {
   eyebrow: 'A training day',
-  heading: 'One day with Reel Lifts.',
+  heading: 'One day with Ferro.',
   note: 'Illustrative training day.',
   dialLabel: 'TRAINING DAY',
   start: 6,
@@ -99,7 +99,7 @@ export const day = {
 export const relaunch = {
   eyebrow: 'Logging and progress',
   heading: ['Log every set.', 'Watch the numbers climb.'],
-  marquee: 'No guesswork · Just PRs · Reel Lifts · ',
+  marquee: 'No guesswork · Just PRs · Ferro · ',
   steps: [
     {n: 'Trends', label: 'A dashboard, lift charts and your strength trend over time', image: `${BASE}media/progress.svg`},
     {n: 'Streaks', label: 'Streaks and milestones that mark each new best', image: `${BASE}media/streak.svg`},
@@ -131,7 +131,7 @@ export const appInfo = {
 export const shop = {
   eyebrow: 'Coaching by goal',
   heading: ['Pick a goal.', 'Get a week.'],
-  body: 'Choose what you’re training for and how you like to split your week. Reel Lifts builds the plan in periodized blocks with deloads and tapers, and moves your weights up when you beat them.',
+  body: 'Choose what you’re training for and how you like to split your week. Ferro builds the plan in periodized blocks with deloads and tapers, and moves your weights up when you beat them.',
   goalLabel: 'Your goal',
   splitLabel: 'Your split',
   goals: [
@@ -149,6 +149,6 @@ export const shop = {
     {name: 'Powerlifting', week: 'Built around the squat, bench press and deadlift.'},
   ],
   image: `${BASE}media/week.svg`,
-  imageAlt: 'An illustrative Reel Lifts week on an upper/lower split, with sets, reps and weights for each day.',
+  imageAlt: 'An illustrative Ferro week on an upper/lower split, with sets, reps and weights for each day.',
   note: 'Several goals can share one week.',
 };

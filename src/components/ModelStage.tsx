@@ -1,8 +1,8 @@
 import {useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MutableRefObject, type PointerEvent as ReactPointerEvent} from 'react';
-import {createStage, FEATURES, hasWebGL, MODEL_DIR, type Stage} from '../lib/reelModel';
+import {createStage, FEATURES, hasWebGL, MODEL_DIR, type Stage} from '../lib/ferroModel';
 
 /**
- * The hero product: the confirmed Reel Lifts icon sculpture from Mission 2,
+ * The hero product: the confirmed Ferro icon sculpture from Mission 2,
  * rendered live. Drag sideways to turn it, use the buttons to zoom, reset or
  * jump to a feature. Without WebGL it shows the confirmed preview image.
  */
@@ -119,7 +119,7 @@ export function ModelStage({
       <figure className="relative size-full bg-ink">
         <img
           src={`${MODEL_DIR}preview.png`}
-          alt="Static preview of the Reel Lifts icon sculpture: two lifters filming themselves inside a glowing gold app-icon frame."
+          alt="Static preview of the Ferro icon sculpture: two lifters filming themselves inside a glowing gold app-icon frame."
           className="size-full object-contain"
           decoding="async"
         />
@@ -139,7 +139,7 @@ export function ModelStage({
         ref={mountRef}
         role="img"
         tabIndex={0}
-        aria-label="Interactive 3D model of the Reel Lifts icon: two lifters filming themselves in a glowing gold app-icon frame. Drag or use the arrow keys to turn it."
+        aria-label="Interactive 3D model of the Ferro icon: two lifters filming themselves in a glowing gold app-icon frame. Drag or use the arrow keys to turn it."
         onPointerDown={onPointerDown}
         onKeyDown={onKey}
         className="absolute inset-0 cursor-grab touch-pan-y outline-none active:cursor-grabbing focus-visible:ring-2 focus-visible:ring-buoy"

@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import {defineConfig, type Plugin} from 'vite';
 
 /**
- * Once Reel Lifts is on the App Store, build with VITE_APP_STORE_ID=<numeric id>
+ * Once Ferro is on the App Store, build with VITE_APP_STORE_ID=<numeric id>
  * (a repository variable in the deploy workflow) and Safari on iPhone shows
  * the "Open in App Store" banner at the top of the site.
  */
