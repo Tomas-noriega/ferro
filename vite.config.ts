@@ -16,8 +16,8 @@ function appStoreBanner(): Plugin {
 }
 
 export default defineConfig({
-  // Served as a GitHub Pages project site: https://tomas-noriega.github.io/creative-website/
-  base: '/creative-website/',
+  // Served as a GitHub Pages project site: https://tomas-noriega.github.io/ferro/
+  base: '/ferro/',
   plugins: [react(), tailwindcss(), appStoreBanner()],
   build: {
     // Frame sequence and loop video live in public/ and are served as-is.
