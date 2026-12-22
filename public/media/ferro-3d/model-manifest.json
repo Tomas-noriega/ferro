@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
-  "projectName": "Ferro",
-  "modelName": "Ferro icon sculpture",
+  "projectName": "Ferrolith",
+  "modelName": "Ferrolith icon sculpture",
   "modelType": "Brand symbol",
   "confirmedAt": "2026-11-10T19:29:30.155Z",
   "dimensions": {
@@ -25,7 +25,7 @@
   },
   "background": "#0c0b09",
   "lighting": "Gold rim",
-  "description": "Ferro is an iOS app that films top sets and meal photos, then uses AI to build lifting and eating plans. No guesswork. Just PRs.",
+  "description": "Ferrolith is an iOS app that films top sets and meal photos, then uses AI to build lifting and eating plans. No guesswork. Just PRs.",
   "hotspots": [
     {
       "name": "Glowing rim",

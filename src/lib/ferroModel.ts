@@ -35,7 +35,7 @@ export type Feature = {id: string; mesh: string; title: string; body: string; at
 
 /** The two hotspots in the confirmed manifest, anchored to the parts they describe. */
 export const FEATURES: Feature[] = [
-  {id: 'rim', mesh: 'Glowing rim', title: 'The icon frame', body: 'The camera frame from the Ferro app icon.', at: 'top'},
+  {id: 'rim', mesh: 'Glowing rim', title: 'The icon frame', body: 'The camera frame from the Ferrolith app icon.', at: 'top'},
   {id: 'lifter', mesh: 'Male lifter', title: 'Record a reel', body: 'Film a set and the app tracks the bar or your body, rep by rep.', at: 'upper'},
 ];
 
