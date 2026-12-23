@@ -307,3 +307,4 @@ section[id]{scroll-margin-top:0}
 .send-link.small{min-height:2.75rem;min-width:2.75rem;padding:0 .6rem;font-size:1rem}header .btn{white-space:nowrap}
 @media(max-width:860px){.end .send-link{width:100%}header .wrap{gap:.55rem}}
 @media(max-width:359px){header .send-link{display:none}}
+@media(max-width:860px){.hero .tagline{font-size:min(1.3rem,4.95vw);white-space:nowrap}}

@@ -31,7 +31,7 @@ export const brand = {
     ? app.appStoreUrl
     : 'mailto:ferrolith.co@gmail.com?subject=Ferrolith%20launch&body=Let%20me%20know%20when%20Ferrolith%20is%20on%20the%20App%20Store.',
   founder: 'Tomas Noriega',
-  share: {label: 'Share Ferrolith', copy: 'Copy this link', copied: 'Link copied', title: 'Ferrolith', text: 'No guesswork. Just PRs.', url: 'https://ferrolith.co/'},
+  share: {label: 'Share Ferrolith', copy: 'Copy this link', copied: 'Link copied', title: 'Ferrolith', text: 'No guesswork. Just Progress.', url: 'https://ferrolith.co/'},
   dataNote: 'Your log is stored on your phone. Feed accounts and posts are stored online.',
 };
 
@@ -49,7 +49,7 @@ export const nav = [
 export const hero = {
   title: ['Of iron', 'and stone'] as Heading,
   body: 'Film a set on your iPhone. Ferrolith follows the bar or your body, counts your reps, and coaches you from what you actually lifted.',
-  tagline: 'No guesswork. Just PRs.',
+  tagline: 'No guesswork. Just Progress.',
   art: `${BASE}media/app/icon-art.webp`,
   artLabel: 'The Ferrolith icon in 3D: two lifters filming themselves inside a gold camera frame, with “Of iron and stone” on the back. Drag it, tap it or use the arrow keys to turn it.',
 };
