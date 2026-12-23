@@ -1,155 +1,300 @@
-@import "tailwindcss";
-
-/* Lenis' own stylesheet (its package exports don't expose the .css path). */
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-.lenis:not(.lenis-autoToggle).lenis-stopped {
-  overflow: clip;
-}
-.lenis.lenis-smooth iframe {
-  pointer-events: none;
-}
-
-/* ------------------------------------------------------------------
-   Type system
-   Display: Archivo at width 125, thin — extended caps that sit back into
-            the image, like lettering on a showroom wall.
-   Accent:  Instrument Serif italic, one or two words at a time.
-   Text:    Geist; labels in Geist Mono.
-   ------------------------------------------------------------------ */
-@theme {
-  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
-  --font-serif: "Instrument Serif", Georgia, serif;
-  --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, Menlo, monospace;
-
-  /* Sampled off the Ferrolith app icon: gym-floor black and camera-frame yellow. */
-  --color-ink: #0e0e10; /* near black */
-  --color-ink-2: #17171b;
-  --color-fog: #f2f0ea; /* lifting chalk */
-  --color-sand: #ffd21f; /* the brand yellow, as a surface */
-  --color-tide: #ffd21f; /* yellow, on black */
-  --color-tide-deep: #7a5c00; /* deep gold, on light */
-  --color-buoy: #ffc400; /* bright accent: reticle, dots */
-  --color-buoy-deep: #0e0e10; /* solid buttons */
-  --color-chalk: #f4f2ec;
-
-  --text-hero: clamp(2.5rem, 6.4vw, 6.5rem);
-  --text-hero--line-height: 0.92;
-  --text-hero--letter-spacing: -0.02em;
-
-  --text-display: clamp(2rem, 4.6vw, 4.5rem);
-  --text-display--line-height: 0.98;
-  --text-display--letter-spacing: -0.015em;
-
-  --text-lead: clamp(1.0625rem, 1.4vw, 1.3125rem);
-  --text-lead--line-height: 1.55;
-  --text-lead--letter-spacing: -0.01em;
-
-  --text-body: clamp(0.9375rem, 1vw, 1rem);
-  --text-body--line-height: 1.65;
-  --text-body--letter-spacing: -0.005em;
-
-  --text-label: 0.6875rem;
-  --text-label--line-height: 1.3;
-  --text-label--letter-spacing: 0.12em;
-}
-
-@layer base {
-  html {
-    -webkit-text-size-adjust: 100%;
-    background: var(--color-ink);
-  }
-  body {
-    margin: 0;
-    background: var(--color-ink);
-    color: var(--color-chalk);
-    font-family: var(--font-sans);
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    overflow-x: clip;
-  }
-  ::selection {
-    background: var(--color-tide);
-    color: var(--color-ink);
-  }
-  :focus-visible {
-    outline: 1.5px solid var(--color-buoy);
-    outline-offset: 3px;
-    border-radius: 4px;
-  }
-}
-
-@layer utilities {
-  .h-screen-s {
-    height: 100svh;
-  }
-  /* Widest cut of Archivo for the display face. */
-  .wide {
-    font-stretch: 125%;
-    font-variation-settings: "wdth" 125;
-  }
-
-  [data-reveal] {
-    opacity: 0;
-    transform: translate3d(0, 26px, 0);
-    transition:
-      opacity 1.1s cubic-bezier(0.2, 0.7, 0.1, 1),
-      transform 1.1s cubic-bezier(0.2, 0.7, 0.1, 1);
-  }
-  [data-reveal].is-in {
-    opacity: 1;
-    transform: none;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    [data-reveal] {
-      transform: none;
-    }
-  }
-}
-
-@keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 12px, 0);
-  }
-}
-
-/* Detail close-ups ease in from a slight zoom. */
-@keyframes settle {
-  from {
-    transform: scale(1.12);
-  }
-}
-
-@keyframes letter-in {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 0.6em, 0) rotate(6deg);
-    filter: blur(10px);
-  }
-}
-
-/* Film grain over the whole site — a 3-frame jitter so it feels projected. */
-.grain-overlay {
-  position: fixed;
-  inset: -50%;
-  z-index: 55;
-  pointer-events: none;
-  opacity: 0.05;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  animation: grain 0.5s steps(3) infinite;
-}
-@keyframes grain {
-  0% { transform: translate3d(0, 0, 0); }
-  33% { transform: translate3d(-3%, 2%, 0); }
-  66% { transform: translate3d(2%, -3%, 0); }
-  100% { transform: translate3d(0, 0, 0); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .grain-overlay {
-    animation: none;
-  }
-}
+/* The app's own look on the web: gold on near-black, distressed titles, stencil labels and bolted metal,
+   copied from RootView.swift and AppColor.swift in the app. */
+/* The title font: Rubik Distressed (SIL Open Font License 1.1) with its smaller cracks filled in, made by mockups/worn/build.py. */
+@font-face{font-family:"Ferrolith Worn";src:url(./fonts/ferrolith-worn.woff) format("woff");font-weight:400;font-display:swap}
+/* The app's own palettes, copied from AppColor.swift. Gold is the default. */
+:root{--name:#bdb39c;--accent:#ffd60a;--hi:#fff3a0;--lo:#8a6a00;--glow:255 200 40;--ga:.35;--text:#f4edda;--muted:#bdb39c;--top:#14120c;--bg:#0b0b0c;--cl:46 40 24;--cd:18 17 14;--edge:#5a4a18;--on:#2a1f00;--art:none;--wash:none;--wash-3d:none;
+ --btn-text:var(--on);--btn:linear-gradient(var(--hi),var(--accent) 40%,var(--lo));--btn-edge:var(--hi);--btn-top:rgb(255 255 255/.5);--btn-glow:0 1px rgb(255 255 255/.25);--b0:var(--hi);--b1:var(--accent);--b2:var(--lo);--b3:#140f05;
+ /* The 3D icon's size and middle, for color washes laid over it. */
+ --icon:min(47vw,76vh);--ix:71.5%;--iy:53.5%}
+/* Every color starts from the full gold set, so a swatch or lifter never picks up the page’s color. */
+[data-metal]{--accent:#ffd60a;--hi:#fff3a0;--lo:#8a6a00;--edge:#5a4a18;--glow:255 200 40;--ga:.35;--text:#f4edda;--muted:#bdb39c;--top:#14120c;--bg:#0b0b0c;--cl:46 40 24;--cd:18 17 14;--on:#2a1f00;--btn-text:var(--on);--art:none;--wash:none;--wash-3d:none;--btn:linear-gradient(var(--hi),var(--accent) 40%,var(--lo));--btn-edge:var(--hi);--btn-top:rgb(255 255 255/.5);--btn-glow:0 1px rgb(255 255 255/.25);--b0:var(--hi);--b1:var(--accent);--b2:var(--lo);--b3:#140f05;--dim0:.3}
+[data-metal=gold]{--accent:#ffd60a;--hi:#fff3a0;--lo:#8a6a00;--edge:#5a4a18}
+[data-metal=red]{--accent:#e53222;--hi:#ffb08a;--lo:#6a0e08;--glow:230 50 30;--ga:.4;--text:#f2e2dc;--muted:#b8a09a;--top:#1a0c0a;--bg:#0c0909;--cl:60 24 20;--cd:20 14 13;--edge:#6a2018;--on:#2b0503;--btn-text:#fff3ee;--art:hue-rotate(-48deg) saturate(1.5) brightness(.85)}
+[data-metal=blue]{--accent:#3c8ce6;--hi:#bfe0ff;--lo:#0e2e5a;--glow:60 140 230;--ga:.38;--text:#dce6f0;--muted:#94a3b3;--top:#0b1018;--bg:#08090c;--cl:26 36 52;--cd:13 16 22;--edge:#24405e;--on:#04162c;--art:hue-rotate(170deg) saturate(1.2) brightness(.95)}
+[data-metal=purple]{--accent:#9b5cf0;--hi:#e3ccff;--lo:#3a1670;--glow:150 90 240;--ga:.38;--text:#e8e0f2;--muted:#a79bb6;--top:#120c1a;--bg:#09080c;--cl:40 28 56;--cd:16 13 22;--edge:#43306a;--on:#1a0838;--art:hue-rotate(225deg) saturate(1.2) brightness(.95)}
+[data-metal=green]{--accent:#3fbf93;--hi:#c8f5e2;--lo:#0e4a38;--glow:60 190 145;--ga:.34;--text:#e0eee8;--muted:#94aba2;--top:#0b1512;--bg:#080b0a;--cl:26 46 40;--cd:13 19 17;--edge:#245a48;--on:#04241a;--wash:radial-gradient(60% 50% at 30% 30%,rgb(180 100 50/.35),rgb(180 100 50/0) 70%);--wash-3d:radial-gradient(ellipse calc(var(--icon)*.6) calc(var(--icon)*.5) at calc(var(--ix) - var(--icon)*.2) calc(var(--iy) - var(--icon)*.2),rgb(180 100 50/.35),rgb(180 100 50/0) 70%);--art:hue-rotate(100deg) saturate(.9) brightness(.9)}
+[data-metal=silver]{--accent:#c9d0d6;--hi:#fff;--lo:#5a6168;--glow:220 230 240;--ga:.25;--text:#edf0f2;--muted:#9aa2a8;--top:#131517;--bg:#09090a;--cl:46 50 54;--cd:18 19 21;--edge:#4a5056;--on:#15181b;--art:saturate(0) brightness(1.15) contrast(1.2)}
+[data-metal=rust]{--dim0:.12;--accent:#e2662a;--hi:#f7b27a;--lo:#4e1c0a;--glow:226 102 42;--ga:.42;--text:#e6d6c4;--muted:#a39283;--top:#171210;--bg:#0c0a09;--cl:60 38 28;--cd:22 17 15;--edge:#5a2f1a;--on:#1f0d03;--btn-text:#f6e4cf;--art:hue-rotate(-28deg) saturate(1.25) brightness(.78) contrast(1.15)}
+[data-metal=steel]{--accent:#ff7a33;--hi:#ffd0a0;--lo:#8a3a14;--glow:255 110 40;--ga:.45;--text:#d5dadd;--muted:#8a9298;--top:#15181b;--bg:#0a0b0d;--cl:43 48 52;--cd:22 25 28;--edge:#3a4146;--on:#1f0d03;--btn-text:#ff7a33;--btn:linear-gradient(#3a4045,#1c2023 60%,#121416);--btn-edge:var(--accent);--btn-top:rgb(255 255 255/.15);--btn-glow:0 0 6px rgb(var(--glow)/var(--ga));--b0:#fff;--b1:#babfc4;--b2:#4a4f57;--b3:#14171a;--wash:radial-gradient(80% 60% at 70% 40%,rgb(255 110 40/.55),rgb(80 90 100/.4) 70%);--wash-at:ellipse calc(var(--icon)*.8) calc(var(--icon)*.6) at calc(var(--ix) + var(--icon)*.2) calc(var(--iy) - var(--icon)*.1);--wash-3d:radial-gradient(var(--wash-at),rgb(255 110 40/.55),rgb(80 90 100/.4) 70%);--art:saturate(0) brightness(1.05) contrast(1.25)}
+*{box-sizing:border-box}
+html{background:var(--bg);scrollbar-color:var(--edge) var(--bg)}
+body{margin:0;color:var(--text);font:600 1.25rem/1.45 "Barlow Condensed","Arial Narrow",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;
+ background:radial-gradient(90vw 60rem at 95% 0,rgb(var(--glow)/calc(var(--ga)*.55)),transparent 65%),linear-gradient(var(--top),var(--bg) 60rem)}
+/* Grain and long scratches, as on every screen of the app. */
+body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.16;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -.3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+::selection{background:var(--accent);color:var(--on)}
+:focus-visible{outline:2px solid var(--hi);outline-offset:4px;border-radius:6px}
+a{color:inherit}h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0;padding:0}ul,ol{list-style:none}img{display:block;max-width:100%}
+.wrap{width:min(78rem,100% - 2.5rem);margin-inline:auto}
+.shine{background:linear-gradient(var(--hi),var(--accent) 55%,var(--lo));-webkit-background-clip:text;background-clip:text;color:transparent}
+h1,h2{font:400 clamp(2.6rem,6vw,5rem)/.98 "Ferrolith Worn",Impact,sans-serif;text-transform:uppercase;text-wrap:balance;letter-spacing:.005em}
+h1,h2,.logo,.word{position:relative;isolation:isolate}.iron-edge{position:absolute;z-index:-1;max-width:none;pointer-events:none}
+h1 span,h2 span{display:block;padding-bottom:.06em}
+.chrome{background:linear-gradient(#fff,var(--text) 50%,var(--muted));-webkit-background-clip:text;background-clip:text;color:transparent}
+h3{font:900 1.75rem/1.1 "Big Shoulders Stencil Display","Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.num{font-family:"Black Ops One",sans-serif;font-weight:400}
+.lead{font-size:clamp(1.3rem,1.7vw,1.5rem);line-height:1.4;max-width:34rem;color:var(--muted);text-wrap:pretty}
+.muted{color:var(--muted)}
+/* Bolted metal */
+.bolt{flex:none;width:13px;height:13px;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);background:radial-gradient(circle at 45% 45%,var(--b3) 0 17%,transparent 21%),radial-gradient(circle at 40% 35%,var(--b0),var(--b1) 40%,var(--b2) 85%)}
+.btn{display:inline-flex;align-items:center;justify-content:space-between;gap:1.1rem;min-height:3.5rem;padding:0 .8rem;border-radius:12px;border:1px solid var(--btn-edge);text-decoration:none;cursor:pointer;
+ font:400 1.1rem/1 "Black Ops One",sans-serif;letter-spacing:.07em;white-space:nowrap;text-transform:uppercase;color:var(--btn-text);text-shadow:var(--btn-glow);background:var(--btn);box-shadow:0 8px 24px rgb(var(--glow)/.3),inset 0 1px var(--btn-top);transition:filter .2s,transform .2s,box-shadow .3s}
+.btn .bolt{filter:drop-shadow(0 1px 1px rgb(0 0 0/.9))}.btn:hover{filter:brightness(1.08);box-shadow:0 12px 36px rgb(var(--glow)/.5),inset 0 1px var(--btn-top)}.btn:active{transform:translateY(1px)}
+.plate{position:relative;border:1px solid var(--edge);border-radius:14px;background:linear-gradient(160deg,rgb(var(--cl)/.72),rgb(var(--cd)/.86) 55%,rgb(var(--cl)/.72));box-shadow:inset 0 1px rgb(255 255 255/.08),0 24px 60px rgb(0 0 0/.45);padding:clamp(1.5rem,3vw,2.5rem)}
+.rivet{position:absolute;width:10px;height:10px;border-radius:50%;background:linear-gradient(var(--a,35deg),transparent 43%,rgb(0 0 0/.75) 43% 57%,transparent 57%),radial-gradient(circle at 35% 30%,var(--b0),var(--b1) 35%,var(--b2) 75%,var(--b3));box-shadow:0 1px 1px rgb(0 0 0/.8)}
+.rivet.tl{top:9px;left:9px;--a:20deg}.rivet.tr{top:9px;right:9px;--a:70deg}.rivet.bl{bottom:9px;left:9px;--a:110deg}.rivet.br{bottom:9px;right:9px;--a:150deg}
+.tag{display:inline-flex;align-items:center;gap:.55rem;padding:.35rem .5rem;border:1px solid var(--edge);border-radius:6px;background:linear-gradient(rgb(var(--cl)),var(--bg));box-shadow:inset 0 1px rgb(255 255 255/.08);font:400 1rem/1 "Black Ops One",sans-serif;letter-spacing:.08em;text-transform:uppercase}
+/* Header */
+header{position:fixed;inset:0 0 auto;z-index:20;background:linear-gradient(rgb(11 11 12/.97) 45%,rgb(11 11 12/.8) 75%,transparent)}
+header .wrap{display:flex;align-items:center;gap:2rem;padding:1rem 0 1.4rem}
+.logo{font:400 1.65rem/1 "Ferrolith Worn",sans-serif;text-decoration:none;margin-right:auto;text-transform:uppercase}
+nav{display:flex;gap:1.75rem}nav a{font:800 1.12rem/1 "Big Shoulders Stencil Display",sans-serif;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;padding:.6rem 0;color:var(--muted)}nav a:hover{color:var(--accent)}
+header .btn{min-height:2.6rem;font-size:.9rem;padding:0 .65rem;gap:.7rem}
+/* Hero */
+.hero{position:relative;height:max(100svh,40rem);overflow:clip}
+.icon{position:absolute;inset:0;cursor:grab;touch-action:pan-y}.icon canvas,.icon img{filter:var(--art)}.icon:after{content:"";position:absolute;inset:0;pointer-events:none;background:var(--wash-3d);mix-blend-mode:color}.icon:active{cursor:grabbing}
+.hero .wrap{position:relative;height:100%;display:flex;flex-direction:column;justify-content:center;pointer-events:none}
+.hero .btn{pointer-events:auto}
+.hero h1{font-size:clamp(3.1rem,5.3vw,5.2rem);max-width:none;width:min-content}.hero h1 span{padding-right:.1em}.hero h1{font-size:clamp(3.1rem,6.4vw,6rem)}.hero h1 span{white-space:nowrap}
+.hero .lead{margin:1.4rem 0 2rem;max-width:27rem;color:var(--text)}
+.hero small{font-size:1.05rem;color:var(--muted);margin-top:1.1rem}
+section{padding:clamp(5rem,11vw,9rem) 0;position:relative}
+/* Film a set */
+.film{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(2rem,5vw,5rem);align-items:start}
+.film>div:first-child{position:sticky;top:7rem}
+.points{margin-top:2.6rem;display:grid;gap:1.6rem}.points p{color:var(--muted);max-width:33rem}
+.read{display:grid;gap:1.6rem}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:1.5rem 0 .5rem}.stats b{display:block;font:400 clamp(1.9rem,3vw,2.6rem)/1 "Black Ops One"}.stats span{color:var(--muted);font-size:1.08rem}
+.bars{display:grid;gap:.6rem;margin-top:1.2rem}.bars li{display:grid;grid-template-columns:3.6rem 1fr 6rem;align-items:center;gap:.8rem;font-variant-numeric:tabular-nums}
+.track{height:12px;border-radius:9px;background:linear-gradient(#0a0a0a,#242424);border:1px solid #000}.track i{display:block;height:100%;border-radius:9px;width:var(--w);background:linear-gradient(90deg,var(--lo),var(--accent),var(--hi));box-shadow:0 0 0 transparent;transform-origin:0 50%;transition:transform 1.1s cubic-bezier(.16,1,.3,1) var(--d,0s)}
+.bars:not(.in) .track i{transform:scaleX(.03)}
+.tips li{padding:1rem 0;border-top:1px solid var(--edge)}.tips li:first-child{border:0}.tips b{display:block;font:800 1.35rem/1.2 "Big Shoulders Stencil Display";text-transform:uppercase;letter-spacing:.02em}
+.eg{margin-top:1rem;font-size:1.05rem;color:var(--muted)}
+/* Day */
+.day{margin-top:3rem;position:relative}.day li{display:grid;grid-template-columns:9rem 1.4fr 1fr;gap:1.5rem;align-items:baseline;padding:1.35rem .5rem;border-top:1px solid var(--edge);transition:background .3s}.day li:last-child{border-bottom:1px solid var(--edge)}
+.day time{font:400 1.8rem/1 "Black Ops One"}.day b{font:900 clamp(1.5rem,2.6vw,2.2rem)/1.05 "Big Shoulders Stencil Display";text-transform:uppercase}.day span{color:var(--muted);text-align:right}
+.day li:hover{background:linear-gradient(90deg,rgb(var(--glow)/.12),transparent)}
+/* Plan */
+.plan{display:grid;grid-template-columns:1fr 1.35fr;gap:clamp(2rem,5vw,5rem);align-items:start}
+fieldset{border:0;margin:0 0 1.5rem;padding:0}legend,.legend{font:800 1.25rem/1 "Big Shoulders Stencil Display";text-transform:uppercase;letter-spacing:.04em;margin-bottom:.8rem;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:.6rem}.chips label{cursor:pointer}.chips input{position:absolute;opacity:0}
+.chips span{display:block;padding:.5rem 1.05rem;border-radius:99px;border:1px solid var(--edge);background:linear-gradient(rgb(var(--cl)),rgb(var(--cd)));color:var(--text);font-weight:700;transition:border-color .2s}
+.chips label:hover span{border-color:var(--accent)}.chips :checked+span{background:linear-gradient(var(--hi),var(--accent) 55%,var(--lo));color:var(--on);border-color:var(--hi);box-shadow:0 4px 14px rgb(var(--glow)/.35)}.chips :focus-visible+span{outline:2px solid var(--hi);outline-offset:3px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:.5rem;margin-top:1.5rem}.week li{min-height:6.4rem;border-radius:9px;border:1px solid var(--edge);padding:.6rem .3rem;display:flex;flex-direction:column;justify-content:space-between;text-align:center;color:var(--muted);font-size:1rem;background:rgb(0 0 0/.25)}
+.week b{font:900 1.15rem/1 "Big Shoulders Stencil Display";text-transform:uppercase;overflow-wrap:anywhere}.week .on{background:linear-gradient(var(--hi),var(--accent) 45%,var(--lo));border-color:var(--hi);color:var(--on)}
+.result h3{font:400 clamp(1.8rem,3vw,2.6rem)/1 "Ferrolith Worn";margin-bottom:.7rem}
+/* Progress */
+.prog{display:grid;grid-template-columns:1.6fr 1fr;gap:1.25rem;margin-top:3rem;align-items:start}
+.big{font:400 clamp(3rem,6vw,5rem)/1 "Black Ops One";margin:.6rem 0 .2rem}
+.squares{display:grid;grid-template-columns:repeat(11,1fr);gap:5px;margin-top:1rem}.squares i{aspect-ratio:1;border-radius:4px;background:linear-gradient(var(--hi),var(--accent) 45%,var(--lo))}
+/* Look */
+.look{overflow:clip}.pair{margin-top:2.5rem;display:grid;grid-template-columns:1fr 1fr;justify-items:center}
+.art{position:relative;isolation:isolate;mix-blend-mode:lighten;grid-row:1;width:min(100%,38rem);aspect-ratio:1;clip-path:inset(1%);transition:opacity .5s}.art:not(.on){opacity:0}.art.left{grid-column:1}.art.right{grid-column:2}
+.art img{width:100%;height:100%;object-fit:contain;filter:var(--art)}.art:after{content:"";position:absolute;inset:0;background:var(--wash);mix-blend-mode:color}
+.pick{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:2rem;margin-top:2rem}
+.swatches{display:flex;flex-wrap:wrap;gap:.9rem .5rem}.swatches button{display:grid;justify-items:center;gap:.45rem;width:4rem;padding:0;border:0;background:none;color:var(--name);font:inherit;font-size:1.05rem;line-height:1;cursor:pointer}
+.swatches i{width:2.75rem;height:2.75rem;border-radius:50%;background:var(--swatch,linear-gradient(var(--hi),var(--accent) 50%,var(--lo)));border:2px solid #000;box-shadow:0 0 0 1px var(--edge)}.swatches [data-metal=steel]{--swatch:linear-gradient(#bcc0c3,#6b737a 50%,#ff7a33)}
+.swatches button:hover i{box-shadow:0 0 0 2px var(--accent)}.swatches [aria-pressed=true] i{box-shadow:0 0 0 3px var(--hi)}.swatches [aria-pressed=true]{color:#fff}
+.tiers{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-top:3rem}.tiers ul{margin-top:1.2rem;display:grid;gap:.7rem}.tiers li{display:flex;gap:.8rem;align-items:baseline}.tiers li:before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:linear-gradient(var(--hi),var(--lo));translate:0 -.1em}
+.end{overflow-x:clip;text-align:center;padding-bottom:4rem;background:radial-gradient(60rem 26rem at 50% 100%,rgb(var(--glow)/calc(var(--ga)*.7)),transparent 70%)}.end h2{margin-bottom:1.8rem}.word{font:400 clamp(3.4rem,17.2vw,17rem)/.9 "Ferrolith Worn";margin-top:4rem;white-space:nowrap}
+footer{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:1.5rem 0 2rem;color:var(--muted);font-size:1.1rem}
+@media(max-width:860px){body{font-size:1.2rem}nav{display:none}.film,.plan,.prog,.tiers{grid-template-columns:1fr}.film>div:first-child{position:static}
+ .hero{height:max(100svh,48rem)}.hero .wrap{justify-content:flex-end;padding-bottom:2.2rem}.hero h1{font-size:clamp(2.6rem,12.6vw,4.5rem);max-width:none}.hero h1{font-size:clamp(2.6rem,13.5vw,4.8rem)}.hero .lead{margin:.8rem 0 1.3rem;font-size:1.2rem}.hero .btn{align-self:stretch}.hero:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,var(--bg) 45%);pointer-events:none}.hero .wrap{z-index:1}
+ .day li{grid-template-columns:6.4rem 1fr;gap:.2rem 1rem}.day span{grid-column:2;text-align:left}.day time{font-size:1.35rem}.pick{grid-template-columns:1fr}.week{grid-template-columns:1fr;gap:.35rem}.week li{min-height:0;flex-direction:row;padding:.55rem .9rem;align-items:center}header .btn{font-size:.78rem;gap:.5rem}header .wrap{gap:.8rem}.logo{font-size:1.45rem}.end .btn{width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.hero h1 span{white-space:nowrap}
+.hero .lead{margin-bottom:.9rem}
+.hero .tagline{font:400 clamp(1.25rem,1.9vw,1.6rem)/1.2 "Black Ops One",sans-serif;letter-spacing:.03em;margin-bottom:1.7rem}
+.icon img{position:absolute;right:4%;top:50%;translate:0 -50%;width:min(46vw,80vh)}
+.tag{margin:0}
+.plan .lead,#app .lead{margin-top:1.4rem}
+.plate>h3+p{margin-top:.5rem}
+.chart{display:block;width:100%;margin-top:1.5rem;overflow:visible}.chart .grid{stroke:var(--edge)}.chart .line{fill:none;stroke:var(--accent);stroke-width:5;stroke-linejoin:round;stroke-linecap:round}.chart circle{fill:var(--hi)}.chart text{fill:var(--muted);font-size:20px}
+section[id]{scroll-margin-top:0}
+.pick fieldset{margin:0}
+@media(max-width:860px){.hero .tagline{font-size:1.3rem;margin-bottom:1.2rem}.hero .lead{margin-bottom:.7rem}.icon img{right:auto;left:50%;top:32%;translate:-50% -50%;width:88vw}}
+@media(max-width:860px){:root{--icon:88vw;--ix:50%;--iy:33%}.swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:1.1rem .5rem}.swatches button{width:auto}}
+/* Real app screens in a phone. */
+.phone{width:min(100%,19.5rem);padding:.55rem;border-radius:3.1rem;background:linear-gradient(145deg,rgb(var(--cl)),rgb(var(--cd)) 30%,#0b0b0c 70%,rgb(var(--cl)));box-shadow:0 0 0 1px #000,0 30px 70px #000a,0 0 60px rgb(var(--glow)/.12)}
+.phone img{width:100%;height:auto;border-radius:2.6rem;background:var(--bg);filter:var(--art)}
+/* The lifters in the app's own layers (LevelBackdrop in RootView.swift): the art, the fade into the dark on top of it,
+   and the glow of hot metal from the top right corner. Same colors as the app, but a tad brighter: Tomas asked for
+   that here, since no text sits on top of them. The app's own values are 0.28 dark, then a 0.15 to 0.5 fade. */
+.art{mix-blend-mode:normal;clip-path:none;mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent),linear-gradient(transparent,#000 6%);mask-composite:intersect}
+.art:before{content:"";position:absolute;inset:0;z-index:1;background:var(--face,linear-gradient(transparent,transparent)),linear-gradient(transparent 40%,rgb(0 0 0/.08) 65%,rgb(0 0 0/.4) 88%,var(--bg) 100%)}
+/* The brighter light stays off her face: the beginner's and powerlifter's sit in shadow in every color. */
+.art:has(img[src*='women/beginner']){--dim:var(--dim0,.3);--face:radial-gradient(17% 27% at 46% 13%,rgb(0 0 0/calc(var(--dim)*1)) 0%,rgb(0 0 0/calc(var(--dim)*0.97)) 20%,rgb(0 0 0/calc(var(--dim)*0.85)) 38%,rgb(0 0 0/calc(var(--dim)*0.62)) 54%,rgb(0 0 0/calc(var(--dim)*0.35)) 70%,rgb(0 0 0/calc(var(--dim)*0.13)) 85%,rgb(0 0 0/calc(var(--dim)*0)) 100%)}
+.art:has(img[src*='women/powerlifter']){--dim:.45;--face:radial-gradient(16% 25% at 46% 16%,rgb(0 0 0/calc(var(--dim)*1)) 0%,rgb(0 0 0/calc(var(--dim)*0.97)) 20%,rgb(0 0 0/calc(var(--dim)*0.85)) 38%,rgb(0 0 0/calc(var(--dim)*0.62)) 54%,rgb(0 0 0/calc(var(--dim)*0.35)) 70%,rgb(0 0 0/calc(var(--dim)*0.13)) 85%,rgb(0 0 0/calc(var(--dim)*0)) 100%)}
+.pair:before,.pair:after{content:"";grid-row:1;grid-column:1;z-index:1;width:min(100%,38rem);aspect-ratio:1;pointer-events:none;transform:translate(40%,-48%) scale(1.28,1.14);
+ background:radial-gradient(closest-side,rgb(var(--glow)/calc(var(--ga)*.82)),rgb(var(--glow)/0));mask:linear-gradient(90deg,#000 57%,transparent 70%),linear-gradient(transparent 26%,#000 50%);mask-composite:intersect}
+.pair:after{grid-column:2}
+.pair{background:radial-gradient(closest-side,rgb(0 0 0/.8) 45%,transparent)}
+#app{overflow-x:clip}
+/* Pushes the faint speckle in the pictures' black background down to true black. */
+.art{filter:contrast(1.09)}
+/* The scroll ride into his phone (lib/ride.ts). */
+.run{position:relative}
+.run>.hero{position:sticky;top:min(0px,calc(100svh - var(--hero,100svh)))}
+.run.gone .hero .wrap{visibility:hidden}.run.gone .icon{pointer-events:none}
+.layer{position:absolute;inset:0;pointer-events:none;z-index:2}
+.stick{position:sticky;top:0;height:100lvh;overflow:clip}
+/* What his phone is filming. It starts the size of his screen and grows to fill yours. */
+.view{position:absolute;inset:0;transform-origin:0 0;visibility:hidden;background:#070706;will-change:transform,clip-path}
+.view canvas{position:absolute;inset:0;width:100%;height:100%}
+.hud{position:absolute;inset:0;height:100svh;opacity:0}
+.hud>*{position:absolute}
+.hud .corner{width:clamp(2.4rem,6vw,4.5rem);aspect-ratio:1;border:solid var(--accent);border-width:5px 0 0 5px;border-top-left-radius:14px;--m:clamp(1.1rem,3.5vw,2.6rem)}
+.hud .c1{left:var(--m);top:calc(var(--m) + 4.4rem)}.hud .c2{right:var(--m);top:calc(var(--m) + 4.4rem);rotate:90deg}.hud .c3{right:var(--m);bottom:var(--m);rotate:180deg}.hud .c4{left:var(--m);bottom:var(--m);rotate:270deg}
+.say{left:clamp(2.6rem,8vw,7rem);top:50%;translate:0 -50%;width:min(30rem,28vw)}
+.say p{position:absolute;inset:auto 0;top:0;translate:0 -50%;opacity:0;font:400 clamp(2.2rem,4.4vw,4.2rem)/1 "Ferrolith Worn",Impact,sans-serif;text-transform:uppercase;text-wrap:balance;filter:blur(6px);transition:opacity .35s,filter .35s}.say .on{opacity:1;filter:none}
+.count{right:clamp(2.6rem,8vw,7rem);top:50%;translate:0 -50%;text-align:right;opacity:0}
+.count b{display:block;font:400 clamp(5rem,13vw,11rem)/.85 "Black Ops One"}.count span{display:block;color:var(--text);font-size:clamp(1.25rem,1.9vw,1.6rem);margin-top:.6rem;font-variant-numeric:tabular-nums}
+.reps{left:50%;bottom:clamp(3rem,8vh,5.5rem);translate:-50% 0;display:flex;gap:.6rem;align-items:flex-end;height:5.5rem}
+.reps i{width:clamp(1.7rem,3vw,2.6rem);height:calc(var(--h)*1%);border-radius:5px;background:linear-gradient(var(--hi),var(--accent) 45%,var(--lo));transform:scaleY(var(--s,0));transform-origin:50% 100%}
+.hud .ex{left:50%;translate:-50% 0;bottom:clamp(1rem,3vh,2.4rem);margin:0;white-space:nowrap}
+.hint{position:absolute;left:50%;bottom:1.3rem;translate:-50% 0;z-index:3;color:var(--muted);font-size:1.05rem;white-space:nowrap;transition:opacity .3s}
+@media(max-width:860px){.run>.hero:after{opacity:var(--shade,1)}
+ .say{left:clamp(2.2rem,10vw,4rem);right:clamp(2.2rem,10vw,4rem);width:auto;top:calc(4.4rem + 11%)}.say p{max-width:min(100%,6.2em);font-size:clamp(2rem,9.5vw,3.4rem)}
+ .count{right:clamp(2.2rem,10vw,4rem);left:clamp(2.2rem,10vw,4rem);top:auto;bottom:calc(clamp(3rem,8vh,5.5rem) + 5.6rem);translate:0 0;display:flex;align-items:baseline;justify-content:center;gap:1rem;text-align:left}.count b{font-size:4.6rem}.hint{display:none}
+ .reps{height:4.2rem}}
+@media(max-width:860px) and (max-height:680px){.count b{font-size:3.4rem}.reps{height:3.2rem}.count{bottom:calc(clamp(3rem,8vh,5.5rem) + 3.7rem)}}
+.squares i{transition:opacity .25s,transform .35s cubic-bezier(.16,1,.3,1)}.squares .off{opacity:.14;transform:scale(.7)}
+/* Load the bar, and the PR attempt over the whole screen. */
+.pr .plate{margin-top:3rem;padding-bottom:clamp(1.6rem,3vw,2.4rem)}
+.pr .top{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem 2rem;flex-wrap:wrap}
+.pr .load{font:400 clamp(3.4rem,8vw,6.4rem)/.95 "Black Ops One";margin-top:.7rem;font-variant-numeric:tabular-nums}
+.pr .best{text-align:right;color:var(--muted)}.pr .best b{display:block;font:400 2rem/1.1 "Black Ops One";color:var(--text)}
+.pr .bar{display:block;width:100%;height:clamp(11rem,26vw,19rem);margin:.4rem 0}
+.pr .add{display:flex;justify-content:center;flex-wrap:wrap;gap:.7rem;align-items:center}
+.pr .add button{font:400 1.25rem/1 "Black Ops One";width:4.1rem;height:4.1rem;border-radius:50%;cursor:pointer;color:var(--text);border:2px solid var(--edge);background:radial-gradient(circle,#0a0a09 0 13%,rgb(var(--cl)) 15% 40%,#121110 42% 60%,rgb(var(--cl)) 63%);display:grid;place-items:center;position:relative;transition:transform .15s,border-color .2s;touch-action:manipulation}
+.pr .add button[disabled]{opacity:.4;cursor:default}.pr .add button:hover{border-color:var(--accent)}.pr .add button:active{transform:scale(.92)}
+.pr .add{margin-bottom:2.6rem}.pr .add .off{width:auto;height:auto;border-radius:99px;padding:.75rem 1.1rem;background:none;font:700 1.15rem/1 "Barlow Condensed";color:var(--muted)}
+.pr .go{display:flex;justify-content:center;align-items:center;flex-direction:column;gap:.8rem}.pr .btn[disabled]{filter:grayscale(1) brightness(.5);cursor:default;box-shadow:none}
+.pr .go p{color:var(--muted);min-height:1.5em;text-align:center}
+.prx{position:fixed;inset:0;z-index:40;background:#000;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;color:var(--text)}
+.prx::backdrop{background:#000}.prx canvas.full{position:absolute;inset:0;width:100%;height:100%}
+.prx .x{position:absolute;z-index:3;top:max(1rem,env(safe-area-inset-top));right:1rem;padding:.7rem 1.1rem;border-radius:99px;border:1px solid var(--edge);background:rgb(0 0 0/.5);color:var(--muted);font:700 1.1rem/1 "Barlow Condensed";cursor:pointer}
+.prx .cue{position:absolute;left:0;right:0;top:12%;text-align:center;font:400 clamp(2.6rem,8vw,5.5rem)/1 "Ferrolith Worn";text-transform:uppercase;padding:0 1rem}
+.prx .cue small{display:block;font:400 clamp(1.3rem,3vw,1.9rem)/1.2 "Black Ops One";color:var(--muted);-webkit-text-fill-color:var(--muted);margin-top:.5rem;text-transform:none}
+.prx{animation:dark .15s}.prx .cue.out{animation:dark .2s reverse forwards}@keyframes dark{from{opacity:0}}
+.prx .hold{position:absolute;z-index:2;left:50%;bottom:max(2.2rem,calc(env(safe-area-inset-bottom) + 1.2rem));translate:-50% 0;width:min(24rem,calc(100% - 2.5rem));justify-content:center;min-height:4.6rem;font-size:1.4rem;touch-action:none;overflow:hidden}
+.prx .hold.down{filter:brightness(1.15);transform:translateY(2px) scale(.98)}
+.prx .stamp{position:absolute;left:0;right:0;top:30%;text-align:center;padding:0 1.2rem;transform:translateY(-50%) scale(2.4);opacity:0;pointer-events:none}
+.prx .stamp{will-change:transform,opacity}.prx .stamp.in{opacity:1;transform:translateY(-50%);transition:transform .3s cubic-bezier(.3,1.7,.5,1),opacity .08s}
+.prx .hot{position:relative;font:400 clamp(4.6rem,min(24vw,19vh),9rem)/1 "Ferrolith Worn";white-space:nowrap}
+.prx .hot u,.prx .hot i{position:absolute;inset:0;text-decoration:none;font-style:normal;transition:opacity 1.5s ease-in-out .35s;will-change:opacity}
+.prx .hot u{color:#ff6b14;text-shadow:0 0 26px #ff6b14,0 0 10px #ff6b14}.prx .hot .shine{position:relative}
+.prx .hot i{background:linear-gradient(#fffae0,#ffb840 50%,#ff6614);-webkit-background-clip:text;background-clip:text;color:transparent}
+.prx .in .hot u{opacity:.35}.prx .in .hot i{opacity:0}
+.prx .stamp b,.card b{display:block;font:400 clamp(2.6rem,6.5vh,3.6rem)/1.05 "Black Ops One"}.prx .stamp span.lift{display:block;font:400 1.6rem/1.1 "Ferrolith Worn";text-transform:uppercase;color:var(--muted);margin-top:.3rem}
+.prx .flash{position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:plus-lighter;background:radial-gradient(circle at 50% 70%,rgb(255 247 224),rgb(255 158 56/.75) 18%,rgb(204 64 13/.25) 45%,transparent 75%)}
+.prx .done{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4rem;padding:1rem;animation:up .45s cubic-bezier(.16,1,.3,1)}@keyframes up{from{transform:scale(.94)}}
+.card{position:relative;width:min(22.5rem,100%,calc((100svh - 8.5rem)*.5625));aspect-ratio:9/16;border-radius:25px;background:linear-gradient(var(--top),var(--bg));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7rem;text-align:center;padding:1.5rem}
+.card:before{content:"";position:absolute;inset:12px;border-radius:20px;padding:3px;background:linear-gradient(var(--hi),var(--accent) 55%,var(--lo));mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+.card h3{font:800 1.15rem/1 "Barlow Condensed";letter-spacing:.24em}.card h4{margin:0;font:400 clamp(1.9rem,5.2vh,2.5rem)/1 "Ferrolith Worn";text-transform:uppercase}.card p{color:var(--muted);font-size:1.15rem}.card canvas{width:100%;height:auto;margin:-1rem 0;pointer-events:none;overflow:visible}.card footer{position:absolute;bottom:2rem;padding:0;font-size:1rem}
+.done .row{display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center}.done .again{border:1px solid var(--edge);border-radius:12px;background:none;color:var(--text);font:700 1.2rem/1 "Barlow Condensed";padding:0 1.3rem;min-height:3.5rem;cursor:pointer}
+@media(max-width:860px){.pr .add{gap:.5rem}.pr .add button{width:3.6rem;height:3.6rem;font-size:1.1rem}.pr .best{text-align:left}.done .btn{font-size:.95rem}}
+/* The card's type scales with the card, and on phones it leaves room for Close and both buttons. */
+.card{container-type:inline-size}.card b{font-size:15cqw;white-space:nowrap}.card h4{font-size:11.5cqw;white-space:nowrap}.card p{font-size:max(.95rem,5.2cqw)}
+@media(max-width:860px){.prx .done{gap:1rem;padding:4.6rem 1rem 1rem;justify-content:flex-start}.card{width:min(100%,calc((100svh - 14.5rem)*.5625));padding:1.2rem;gap:.5rem;border-radius:20px}.card:before{inset:8px;border-radius:15px}.card footer{bottom:1.3rem;font-size:.9rem}.done .row{flex-direction:column;align-items:center;gap:.6rem}.done .again{min-height:2.9rem}}
+/* How it works in four cards */
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:2.4rem}.four li{border:1px solid var(--edge);border-radius:16px;overflow:hidden;background:linear-gradient(160deg,rgb(var(--cl)/.6),rgb(var(--cd)/.85))}
+.four .pic{height:12.5rem;background:#080807;position:relative;display:grid;place-items:center;overflow:hidden}.four canvas{position:absolute;inset:0;width:100%;height:100%}.four .pic>b{font:400 7rem/1 "Black Ops One"}
+.four .shot{position:absolute;inset:0;overflow:hidden}.four .shot .art{width:100%;margin-top:2%}
+@keyframes blink{to{opacity:0}}
+.four .txt{padding:1.1rem 1.2rem 1.3rem}.four h3{font-size:1.45rem;display:flex;gap:.6rem;align-items:baseline}.four h3 i{font:400 1.15rem/1 "Black Ops One";color:var(--accent)}.four p{color:var(--muted);margin-top:.4rem;font-size:1.1rem}
+.four .vb{display:flex;align-items:flex-end;gap:.6rem;height:68%;width:70%}.four .vb i{flex:1;border-radius:5px 5px 0 0;background:linear-gradient(var(--hi),var(--accent) 40%,var(--lo));height:var(--h);transform-origin:bottom}
+.type{display:grid;grid-template-columns:1fr minmax(0,29rem);gap:3rem;align-items:center}.type .lead{margin-top:1.2rem}
+.type .btn{width:100%;justify-content:center;margin-top:1.1rem;cursor:default}.type .hit{transform:scale(.96);filter:brightness(1.3)}
+/* Rows of lifters in every color */
+#colors{overflow-x:clip}.drift{margin-top:2.2rem;display:grid;gap:1rem}.lane{overflow:hidden}.lane>div{display:flex;gap:1rem;width:max-content}
+@media(max-width:860px){.type{grid-template-columns:1fr;gap:1.8rem}.four{grid-template-columns:1fr 1fr;gap:.7rem}.four .pic{height:9rem}.four .pic>b{font-size:5rem}.four .txt{padding:.9rem}.four h3{font-size:1.2rem}.four p{font-size:1.02rem}}
+/* The hands-on sections */
+.sparks{position:fixed;z-index:60;pointer-events:none}.sparks i{position:absolute;width:16px;height:2.5px;margin:-1px -8px;border-radius:2px;background:linear-gradient(90deg,var(--accent),#fff);box-shadow:0 0 8px rgb(var(--glow))}
+/* Steps */
+.play li{position:relative;transition:border-color .3s,box-shadow .3s}.play .next{border-color:var(--accent);animation:near 2s ease-in-out infinite}.play .done{border-color:color-mix(in srgb,var(--accent) 55%,var(--edge))}@keyframes near{50%{box-shadow:0 0 34px rgb(var(--glow)/.3)}}
+.play .pic{height:19rem;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.do{position:absolute;z-index:4;left:50%;bottom:.8rem;translate:-50% 0;min-height:2.75rem;padding:0 1.15rem;border:1px solid var(--accent);border-radius:99px;background:rgb(0 0 0/.72);color:var(--hi);font:700 1.1rem/1 "Barlow Condensed";letter-spacing:.03em;white-space:nowrap;cursor:pointer}.do:hover{background:var(--accent);color:var(--on)}
+.play .shot{position:relative;display:block}.play .shot .art{width:100%;margin-top:1.6rem;transition:transform .5s cubic-bezier(.16,1,.3,1)}.play .rec .art{transform:scale(1.12)}
+.focus{position:absolute;z-index:2;left:50%;top:44%;width:56%;aspect-ratio:1;translate:-50% -50%;opacity:0;--c:linear-gradient(#fff,#fff);background:var(--c) 0 0/22px 2px,var(--c) 0 0/2px 22px,var(--c) 100% 0/22px 2px,var(--c) 100% 0/2px 22px,var(--c) 0 100%/22px 2px,var(--c) 0 100%/2px 22px,var(--c) 100% 100%/22px 2px,var(--c) 100% 100%/2px 22px;background-repeat:no-repeat}.rec .focus{animation:lock .5s cubic-bezier(.16,1,.3,1) both}@keyframes lock{from{opacity:0;scale:1.6}to{opacity:1}}
+.clock{position:absolute;z-index:3;top:.8rem;left:50%;translate:-50% 0;display:flex;align-items:center;gap:.5rem;padding:.3rem .7rem;border-radius:99px;background:rgb(0 0 0/.72);font:700 1.05rem/1.1 "Barlow Condensed";font-variant-numeric:tabular-nums;white-space:nowrap}.clock i{width:9px;height:9px;border-radius:50%;background:#7a2a26}.rec .clock i{background:#ff3b30;animation:blink 1s steps(2) infinite}
+.play .lift svg{position:absolute;inset:12% 0 30%;width:100%;height:58%;overflow:visible}.play .lift polyline{fill:none;stroke:var(--accent);stroke-width:3;vector-effect:non-scaling-stroke;stroke-linejoin:round;opacity:.75}
+.four .pic>b.tally{position:absolute;z-index:3;top:.7rem;right:1rem;font-size:3.4rem;animation:tick .35s cubic-bezier(.16,1,.3,1)}@keyframes tick{from{transform:scale(1.5)}}
+.disc{position:absolute;z-index:2;left:50%;top:18%;width:5.6rem;height:5.6rem;margin:-2.8rem 0 0 -2.8rem;border-radius:50%;cursor:grab;touch-action:none;transform:translate(var(--x,0px),calc(var(--y,0)*8rem));background:radial-gradient(circle,#0a0a0a 0 8%,var(--accent) 8.5% 13%,#26241f 14% 30%,#141310 31% 52%,var(--accent) 53% 56%,#211f1a 57% 64%,#0f0e0c 65%);box-shadow:0 0 0 2px #35322b,0 10px 24px #000}.disc:active{cursor:grabbing}
+.speed{cursor:default!important}.speed .mps{position:absolute;top:1rem;left:0;right:0;text-align:center;color:var(--muted);font-size:1.15rem;margin:0}.speed .mps b{font:400 1.7rem/1 "Black Ops One";color:var(--hi)}.speed .mps span{margin-left:.3rem}.speed .grind span{color:#ff7a4d;font-weight:700}
+.four.play .vb{position:absolute;left:10%;right:10%;top:3.6rem;bottom:4.4rem;width:auto;height:auto;gap:0;touch-action:pan-y;cursor:ew-resize}.vb span{flex:1;height:100%;display:flex;align-items:flex-end;padding:0 .3rem;transition:opacity .2s}.vb .off{opacity:.3}.vb span i{transition:filter .2s,transform .3s cubic-bezier(.16,1,.3,1)}.vb .on i{filter:brightness(1.15) drop-shadow(0 0 12px rgb(var(--glow)/.8));transform:scaleY(1.05)}
+.blows{position:absolute;z-index:3;top:1rem;left:50%;translate:-50% 0;display:flex;gap:.5rem}.blows i{width:13px;height:13px;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);background:#4a463e}.blows .on{background:linear-gradient(var(--hi),var(--accent))}
+.anvil strong{position:absolute;z-index:3;top:2.4rem;left:0;right:0;text-align:center;font:400 2.5rem/1 "Ferrolith Worn";background:linear-gradient(var(--hi),var(--accent) 55%,var(--lo));-webkit-background-clip:text;background-clip:text;color:transparent;animation:slam .4s cubic-bezier(.16,1,.3,1)}@keyframes slam{from{transform:scale(2.2);opacity:0}}
+.redo{border:0;background:none;color:var(--accent);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:.2em;cursor:pointer;padding:.4rem}#how .lead,#colors .lead,#questions .lead{margin-top:1.2rem}
+/* Log a set */
+.nudge{margin-top:.8rem;color:var(--accent);font-weight:700}.logger fieldset{margin:0}.weigh{display:flex;justify-content:space-between;align-items:center;margin-top:1.4rem}.weigh p{color:var(--muted);font-size:1.3rem}.weigh b{font:400 4rem/1 "Black Ops One";font-variant-numeric:tabular-nums}.weigh button{width:3.2rem;height:3.2rem;border-radius:50%;border:1px solid var(--edge);background:rgb(0 0 0/.35);color:var(--hi);font:700 1.8rem/1 "Barlow Condensed";cursor:pointer}.weigh button:hover{border-color:var(--accent)}
+.ruler{position:relative;height:4.4rem;margin-top:.8rem;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;border-block:1px solid var(--edge);background:rgb(0 0 0/.35);mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}.ruler.held{cursor:grabbing}.ruler:after{content:"";position:absolute;left:50%;top:0;width:3px;height:2.5rem;translate:-50% 0;background:var(--accent);box-shadow:0 0 12px rgb(var(--glow))}
+.ruler>div{position:absolute;left:50%;top:0;height:100%;transform:translateX(var(--at));transition:transform .5s cubic-bezier(.16,1,.3,1);background:repeating-linear-gradient(90deg,var(--muted) 0 2px,transparent 2px calc(var(--gap)*5)) 0 0/100% 1.9rem no-repeat,repeating-linear-gradient(90deg,var(--edge) 0 2px,transparent 2px var(--gap)) 0 0/100% 1.1rem no-repeat}.ruler.held>div{transition:transform .08s linear}.ruler span{position:absolute;bottom:.5rem;translate:-50% 0;color:var(--muted);font-size:1.05rem;font-variant-numeric:tabular-nums}
+.repset{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-top:1.1rem;color:var(--muted)}.repset div{display:flex;gap:.4rem}.repset button{width:2.75rem;height:2.75rem;border-radius:10px;border:1px solid var(--edge);background:none;color:var(--text);font:400 1.1rem/1 "Black Ops One";cursor:pointer}.repset [aria-pressed=true]{background:linear-gradient(var(--hi),var(--accent) 55%);color:var(--on);border-color:var(--hi)}
+.beat{margin-top:1rem;color:var(--muted)}.beat b{color:var(--text)}.logger .btn{cursor:pointer;margin-top:.7rem;color:var(--btn-text)}.sets{display:grid;gap:.5rem;margin-top:1rem;min-height:9.3rem;align-content:start}.sets li{display:flex;justify-content:space-between;align-items:center;height:4.4rem;border:1px solid var(--edge);border-radius:12px;padding:0 1rem;animation:land .4s cubic-bezier(.16,1,.3,1)}.sets b,.sets .muted{display:block;line-height:1.3}.sets .pr1{border-color:var(--accent)}.sets .none{justify-content:center;color:var(--muted);border-style:dashed;animation:none}@keyframes land{from{opacity:0;transform:translateY(-16px)}}
+.sets em{background:linear-gradient(var(--hi),var(--accent) 55%);color:var(--on);border-radius:8px;padding:.4rem .75rem;font:400 1.25rem/1 "Black Ops One";animation:slam .35s .15s cubic-bezier(.16,1,.3,1) both}
+/* Colors */
+.lane.toss{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}.lane.toss.held{cursor:grabbing}.lane.toss>div{will-change:transform}.toss button{display:block;flex:none;width:15rem;padding:0;border:1px solid var(--edge);border-radius:16px;overflow:hidden;background:var(--bg);color:var(--hi);text-align:left;cursor:inherit;transition:border-color .2s,transform .3s cubic-bezier(.16,1,.3,1)}.toss button .art{display:block;width:100%}.toss button:hover{border-color:var(--accent)}.toss button:active{transform:scale(.97)}.toss [aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.toss .cap{display:flex;justify-content:space-between;align-items:center;padding:.7rem .9rem .8rem;font:800 1.15rem/1 "Big Shoulders Stencil Display";text-transform:uppercase}.toss .cap i{font:600 1rem/1 "Barlow Condensed";text-transform:none;color:var(--muted)}.toss [aria-pressed=true] .cap i{color:var(--accent)}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}::view-transition-new(root){animation:spread .75s cubic-bezier(.3,0,.2,1)}@keyframes spread{from{clip-path:circle(0 at var(--px) var(--py))}to{clip-path:circle(var(--pr) at var(--px) var(--py))}}
+/* Questions */
+#questions{overflow-x:clip}.slabs{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:2.4rem}.slab{position:relative;min-height:15rem;display:grid}.under{border:1px solid var(--edge);border-radius:14px;background:linear-gradient(160deg,rgb(var(--cl)/.6),rgb(var(--cd)/.85));padding:1.6rem 1.7rem;display:grid;align-content:center;gap:.6rem}.under h3{color:var(--accent);font-size:1.5rem}.under p{color:var(--text);max-width:38rem;outline:0}
+.stone{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:.7rem;padding:1.2rem;border:0;border-radius:14px;text-align:center;color:#f2ecdf;cursor:pointer;width:100%;height:100%;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300'%3E%3Cfilter id='a' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.018 .03' numOctaves='6' seed='8'/%3E%3CfeDiffuseLighting lighting-color='%23726b60' surfaceScale='7' diffuseConstant='1.05'%3E%3CfeDistantLight azimuth='235' elevation='56'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='600' height='300' filter='url(%23a)'/%3E%3C/svg%3E") center/cover #4a453d;box-shadow:inset 0 2px 1px rgb(255 255 255/.22),inset 0 -5px 8px rgb(0 0 0/.55),0 14px 34px rgb(0 0 0/.5);transition:filter .2s,transform .2s}button.stone:hover{filter:brightness(1.12)}button.stone:active{transform:scale(.985)}
+.stone span{font:400 clamp(1.7rem,2.9vw,2.6rem)/1.05 "Ferrolith Worn";text-transform:uppercase;text-shadow:0 2px 1px rgb(0 0 0/.85);text-wrap:balance}.stone small{font:700 1.1rem/1 "Barlow Condensed";padding:.45rem .9rem;border-radius:99px;background:rgb(0 0 0/.7);color:var(--hi);border:1px solid var(--accent)}
+.rubble{position:absolute;inset:0;z-index:5;pointer-events:none}.rubble .stone{box-shadow:none;border-radius:14px}
+@media(max-width:1100px) and (min-width:861px){.four.play{grid-template-columns:1fr 1fr}}
+@media(max-width:860px){.play .pic{height:13.5rem}.play .shot .art{margin-top:2.4rem}.disc{width:4.6rem;height:4.6rem;margin:-2.3rem 0 0 -2.3rem;transform:translate(var(--x,0px),calc(var(--y,0)*5.4rem))}.four .pic>b.tally{font-size:2.6rem;top:.6rem;right:.7rem}.speed .mps{top:.7rem;font-size:1.05rem}.speed .mps b{font-size:1.35rem}.four.play .vb{left:6%;right:6%;top:3rem}.vb span{padding:0 .15rem}.anvil strong{font-size:1.9rem}.do{padding:0 .95rem;bottom:.6rem}.slabs{grid-template-columns:1fr}.slab{min-height:12.5rem}.toss button{width:11rem}.toss .cap i{display:none}.toss [aria-pressed=true] .cap i{display:block}.repset button{width:2.75rem}}
+@media(prefers-reduced-motion:reduce){.play .next,.rec .focus,.clock i,.tally,.anvil strong,.sets li,.sets em{animation:none!important}.rec .focus{opacity:1}}
+/* The feed */
+#feed{overflow-x:clip}#feed .lead{margin-top:1.2rem}.share{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,31rem);gap:3.5rem;align-items:start;margin-top:2.4rem}.give{display:grid;gap:1.1rem;max-width:29rem;width:100%;justify-self:center;position:sticky;top:7rem}
+.deck{position:relative;z-index:6}.deck:before,.deck:after{content:"";position:absolute;inset:0;z-index:-1;border:1px solid var(--edge);border-radius:16px;background:rgb(var(--cd));transform:translateY(9px) scale(.965)}.deck:after{z-index:-2;transform:translateY(18px) scale(.93);opacity:.6}
+.toss-me,.posts li{border:1px solid var(--edge);border-radius:16px;background:linear-gradient(160deg,rgb(var(--cl)),rgb(var(--cd)));padding:1.1rem 1.2rem}.toss-me{border-color:var(--accent);box-shadow:0 18px 44px rgb(0 0 0/.55);cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;min-height:15.6rem;display:flex;flex-direction:column;justify-content:flex-end}.toss-me:active{cursor:grabbing}.hint-me{animation:nudge 3.2s 1s ease-in-out infinite}@keyframes nudge{0%,60%,100%{transform:none}72%{transform:translateX(26px) rotate(1.6deg)}84%{transform:translateX(-6px)}}
+.grip{display:flex;justify-content:center;gap:.8rem;margin-top:.9rem;color:var(--hi);font-weight:700}.grip i{color:var(--accent);font-size:1.4rem;line-height:1}
+.give .btn{justify-content:center;margin-top:1.3rem;cursor:pointer;color:var(--btn-text)}
+#feed .mile{justify-self:start;align-self:flex-start;width:fit-content;margin-bottom:.6rem;padding:.3rem .75rem;border-radius:99px;background:var(--accent);color:var(--on);font-weight:700;font-size:1rem;line-height:1.2}
+#feed .new{color:var(--accent);font:800 1.2rem/1.2 "Big Shoulders Stencil Display";text-transform:uppercase;letter-spacing:.02em}#feed .load{display:flex;justify-content:space-between;align-items:baseline;gap:1rem}#feed .load b{font:400 1.95rem/1.25 "Black Ops One";color:var(--text)}#feed .load span{color:var(--accent);font-weight:700;white-space:nowrap}
+.spark{display:block;width:100%;height:auto;margin:.5rem 0 .3rem;overflow:visible}.spark polygon{fill:var(--accent);opacity:.14}.spark polyline{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;animation:trace 1s .1s ease-out both}.spark circle{fill:var(--hi)}@keyframes trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}#feed small{color:var(--muted);font-size:1rem;display:block}
+.face{flex:none;width:2.6rem;height:2.6rem;border-radius:50%;background:linear-gradient(rgb(var(--cl)),rgb(var(--cd)));border:1px solid var(--edge);fill:var(--accent)}
+.ask{display:flex;align-items:center;gap:.8rem;border:1px solid var(--edge);border-radius:14px;padding:.8rem 1rem;background:rgb(0 0 0/.3)}.ask p{flex:1;line-height:1.25;color:var(--muted)}.ask p b{display:block;color:var(--text)}.ask span{display:flex;gap:.5rem}.ask button{min-height:2.75rem;padding:0 .95rem;border-radius:10px;border:1px solid var(--edge);background:none;color:var(--text);font:700 1.05rem/1 "Barlow Condensed";cursor:pointer}.ask button:hover{border-color:var(--accent)}.ask .yes{background:linear-gradient(var(--hi),var(--accent) 55%);color:var(--on);border-color:var(--hi)}
+#feed .fine{color:var(--muted);font-size:1.05rem;line-height:1.35}#feed .plate>.fine{margin-top:.9rem}
+#feed .plate{padding:1.4rem}#feed fieldset{margin:1.1rem 0}#feed .week{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;color:var(--muted);padding-bottom:1rem;border-bottom:1px solid var(--edge)}#feed .week b{display:block;font:400 2.2rem/1.15 "Black Ops One";animation:tick .45s cubic-bezier(.16,1,.3,1)}
+.posts{display:grid;gap:.9rem;align-content:start;min-height:35.5rem}.posts li{animation:land .4s cubic-bezier(.16,1,.3,1)}.posts .mine{border-color:var(--accent);animation:thud .5s cubic-bezier(.16,1,.3,1)}@keyframes thud{from{transform:scale(1.09)}35%{transform:scale(.98)}}
+.posts .by{display:flex;align-items:center;gap:.7rem;margin-bottom:.7rem}.posts .by p{line-height:1.2}
+.reacts{display:flex;gap:.5rem;margin-top:.8rem}.reacts button{display:flex;align-items:center;gap:.4rem;min-width:3.4rem;min-height:2.75rem;justify-content:center;padding:0 .8rem;border:0;border-radius:99px;background:rgb(255 255 255/.07);color:var(--text);font:700 1.1rem/1 "Barlow Condensed";cursor:pointer;transition:transform .15s,background .2s}.reacts button:hover{background:rgb(255 255 255/.14)}.reacts button:active{transform:scale(.88)}.reacts span{font-size:1.25rem;animation:tick .4s cubic-bezier(.16,1,.3,1)}.reacts [aria-pressed=true]{background:linear-gradient(var(--hi),var(--accent) 55%);color:var(--on)}
+.pops{position:fixed;z-index:60;pointer-events:none}.pops i{position:absolute;margin:-.8rem;font:normal 1.6rem/1 system-ui}
+@media(max-width:860px){.share{grid-template-columns:minmax(0,1fr);gap:1.8rem}.give{display:contents}.give .btn{margin-top:-.2rem}.share .ask{order:2}.give>.fine{order:3;margin-top:-1rem}#feed .plate{padding:1.1rem}.ask{flex-wrap:wrap}.ask span{flex:1 0 100%}.ask button{flex:1}#feed fieldset .chips{gap:.4rem}#feed .chips span{padding:.5rem .8rem}}
+@media(prefers-reduced-motion:reduce){.hint-me,.spark polyline,.posts li,.posts .mine,.reacts span,#feed .week b{animation:none}}
+/* Build my own split */
+.own{margin-top:1.1rem}.own .how-to{color:var(--accent);font-weight:700}.own .week{margin-top:.8rem}.own .week li{padding:0;overflow:hidden;transition:transform .2s cubic-bezier(.16,1,.3,1)}.own .week button{flex:1;display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:.4rem;width:100%;padding:.6rem .2rem;border:0;background:none;color:inherit;font:inherit;cursor:pointer}.own .week .now{outline:2px solid var(--hi);outline-offset:3px;transform:translateY(-4px)}.own .week b{animation:stampin .35s cubic-bezier(.16,1,.3,1);overflow-wrap:normal;text-align:center}.own .week .l{display:none}@keyframes stampin{from{transform:scale(1.5);opacity:0}}
+.own .edit{margin-top:1.3rem;padding:1.1rem;border:1px solid var(--edge);border-radius:12px;background:rgb(0 0 0/.28)}.own h4{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin:0;font:800 1.35rem/1.15 "Big Shoulders Stencil Display";text-transform:uppercase}.own h4 span{color:var(--accent);text-align:right}.own .edit>p{margin:.9rem 0 .45rem;color:var(--muted)}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}.copy{display:grid;grid-template-columns:repeat(6,1fr);gap:.4rem}.own .edit button{min-height:2.75rem;padding:0 .3rem;border:1px solid var(--edge);border-radius:10px;background:rgb(var(--cd));color:var(--text);font:700 1.1rem/1 "Barlow Condensed";cursor:pointer;transition:border-color .2s,transform .12s}.own .edit button:hover{border-color:var(--accent)}.own .edit button:active{transform:scale(.95)}.own .edit [aria-pressed=true]{background:linear-gradient(var(--hi),var(--accent) 55%);color:var(--on);border-color:var(--hi)}.own .rest{width:100%;margin-top:.5rem}
+.check{margin-top:1.3rem}.check ul{display:grid;gap:.5rem;margin-top:.7rem}.check li{display:flex;gap:.7rem;line-height:1.35;animation:land .35s cubic-bezier(.16,1,.3,1)}.check i{flex:none;display:grid;place-items:center;width:1.45rem;height:1.45rem;border-radius:50%;background:#ff9f0a;color:#1c1000;font:700 1.05rem/1 "Barlow Condensed"}.check .ok i{background:var(--accent);color:var(--on)}.own .note{margin-top:1.1rem;color:var(--muted)}
+@media(max-width:860px){.own .week button{flex-direction:row;padding:.55rem .9rem;min-height:2.75rem}.own .week .now{transform:none;outline-offset:1px}.own .week .s{display:none}.own .week .l{display:inline}.own .week b{text-align:right}.own .edit{padding:1rem .8rem}}
+@media(prefers-reduced-motion:reduce){.own .week b,.check li{animation:none}}
+/* The camera move from the colors into her picture (lib/dive.ts). */
+.dive{position:relative}.dive-run{position:relative}.dive-hold{position:sticky;overflow:clip}.dive-world{transform-origin:0 0}
+.lens{position:fixed;inset:0 0 auto;height:100lvh;overflow:clip;pointer-events:none;visibility:hidden;z-index:3}.lens-dark{position:absolute;inset:0;background:#000;opacity:0}.lens-her{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}.lens-her canvas{position:absolute;inset:0;width:100%;height:100%}.dive.away #app .art.right{visibility:hidden}
+@media(prefers-reduced-motion:reduce){.lens{display:none}}
+/* Exercise guides and calculators */
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem;margin-top:3.5rem}.tools .plate{display:flex;flex-direction:column}.tools .tag{align-self:flex-start}.tools .muted{margin:1rem 0 1.4rem}.tools fieldset{margin-bottom:1.2rem}
+.drawn{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;animation:land .4s cubic-bezier(.16,1,.3,1)}.drawn svg{width:100%;height:15rem;padding:.8rem;border:1px solid var(--edge);border-radius:12px;background:rgb(0 0 0/.35)}.drawn .path{stroke:var(--accent)}.drawn .lit{fill:var(--accent)}.drawn .half{fill-opacity:.42}
+.key{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:.8rem;color:var(--muted);font-size:1.1rem}.key i{width:.8rem;height:.8rem;border-radius:3px;background:var(--accent)}.key .half{opacity:.42;margin-left:.8rem}
+.tools ol{list-style:none;counter-reset:n;margin:1.2rem 0 0;padding:0;display:grid;gap:.6rem}.tools ol li{display:flex;gap:.8rem;line-height:1.3;counter-increment:n}.tools ol li:before{content:counter(n);flex:none;width:1.1rem;color:var(--accent);font:400 1.25rem/1.05 "Black Ops One"}
+.dials{display:grid;gap:.6rem}.dial{display:grid;grid-template-columns:1fr 2.9rem 7rem 2.9rem;align-items:center;gap:.4rem;padding:.55rem .6rem .55rem 1rem;border:1px solid var(--edge);border-radius:12px;background:rgb(0 0 0/.28)}.dial>span{color:var(--muted)}.dial b{text-align:center;font:400 1.9rem/1 "Black Ops One";font-variant-numeric:tabular-nums}.dial small{font-size:1rem}.dial button{width:2.9rem;height:2.9rem;border:1px solid var(--edge);border-radius:50%;background:rgb(var(--cd));color:var(--hi);font:700 1.6rem/1 "Barlow Condensed";cursor:pointer;touch-action:manipulation;transition:border-color .2s,transform .12s}.dial button:hover{border-color:var(--accent)}.dial button:active{transform:scale(.92)}.dial button:disabled{opacity:.35;cursor:default}
+.est{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin:1.2rem 0 1.4rem}.est span{color:var(--muted)}.est b{font:400 clamp(2.4rem,4vw,3.4rem)/1 "Black Ops One";white-space:nowrap;animation:tick .4s cubic-bezier(.16,1,.3,1)}
+.sleeve{display:flex;align-items:center;height:10rem;margin-block:auto;overflow:hidden}.sleeve i{flex:none;border-radius:4px}.sleeve .shaft{width:16%;height:.7rem;background:linear-gradient(#d8d5cd,#77736a 45%,#33302b)}.sleeve .collar{width:.8rem;height:2.1rem;background:linear-gradient(#e5e2da,#8a867c 45%,#3a3731)}.sleeve .tip{flex:1;min-width:1.5rem;height:1.2rem;background:linear-gradient(#d8d5cd,#77736a 45%,#33302b)}
+.sleeve .lb{min-height:0;display:grid;place-items:center;width:1.7rem;height:9.6rem;margin-left:2px;border:1px solid #000;background:linear-gradient(#5a554b,#1f1d1a 12%,#141311 50%,#1f1d1a 88%,#4a463d);box-shadow:inset 0 0 0 1.5px var(--accent);animation:rack .4s cubic-bezier(.16,1,.3,1) both}.lb span{color:var(--hi);font:700 1rem/1 "Barlow Condensed"}.sleeve [data-lb="35"]{height:8.2rem}.sleeve [data-lb="25"]{height:6.7rem}.sleeve [data-lb="10"]{height:5rem;width:1.4rem}.sleeve [data-lb="5"]{height:3.8rem;width:1.3rem}.sleeve [data-lb="2.5"]{height:3rem;width:1.3rem}.sleeve [data-lb="2.5"] span{font-size:.8rem}@keyframes rack{from{transform:translateX(5rem);opacity:0}}
+.sum{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.2rem 1rem;margin-top:.9rem}.sum b{font:400 1.7rem/1 "Black Ops One"}.sum span{color:var(--muted)}
+@media(max-width:860px){.tools{grid-template-columns:minmax(0,1fr)}.drawn svg{height:11.5rem;padding:.5rem}.dial{grid-template-columns:1fr 2.75rem 6rem 2.75rem}}
+@media(prefers-reduced-motion:reduce){.drawn,.lb,.est b{animation:none}}
+/* Flip through the app, and the founder's words */
+.inside{display:grid;grid-template-columns:1fr auto;gap:clamp(2rem,6vw,6rem);align-items:center}.names{display:grid;gap:.7rem;margin-top:2rem}.names button{display:grid;gap:.25rem;padding:.9rem 1.2rem;border:1px solid var(--edge);border-radius:12px;background:rgb(0 0 0/.28);color:var(--muted);font:inherit;text-align:left;cursor:pointer;transition:border-color .2s,background .2s}.names b{font:800 1.5rem/1.1 "Big Shoulders Stencil Display";text-transform:uppercase;color:var(--text)}.names button:hover{border-color:var(--accent)}.names [aria-pressed=true]{border-color:var(--accent);background:linear-gradient(90deg,rgb(var(--glow)/.2),rgb(var(--glow)/.03))}.names [aria-pressed=true] b{color:var(--accent)}.inside .now{display:none}
+.inside .phone{width:min(19.5rem,calc((100svh - 9rem)*.46));margin:auto;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}.inside .phone:active{cursor:grabbing}.glass{position:relative;overflow:hidden;border-radius:2.6rem;aspect-ratio:920/2000;background:#000;isolation:isolate}.glass img{position:absolute;inset:0;border-radius:0;transition:transform .5s cubic-bezier(.16,1,.3,1)}.inside .eg{text-align:center;margin-top:1.2rem}
+#founder .plate{margin-top:2.2rem}#founder blockquote{margin:0;display:grid;gap:.8rem;max-width:46rem;font-size:clamp(1.45rem,2.3vw,2rem);line-height:1.35}.by-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:.3rem .9rem;margin-top:1.6rem}.by-line b{font:400 1.4rem/1.2 "Black Ops One"}.by-line span{color:var(--muted)}
+@media(max-width:860px){.inside{grid-template-columns:minmax(0,1fr);gap:1.6rem}.names{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.4rem}.names button{padding:.7rem .95rem;border-radius:99px}.names b{font-size:1.2rem}.names button span{display:none}.inside .now{display:block;margin-top:1rem;min-height:3.2em}.inside .phone{width:min(17.5rem,72vw)}}
+.socials{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.1rem}.socials a{display:inline-flex;align-items:center;min-height:2.75rem;padding:0 1.2rem;border:1px solid var(--edge);border-radius:99px;color:var(--accent);font-weight:700;text-decoration:none;transition:border-color .2s}.socials a:hover{border-color:var(--accent)}
+@media(max-width:350px){header .wrap{gap:.8rem}header .logo{font-size:1.15rem}header .btn{font-size:.72rem;padding:0 .45rem;gap:.35rem}}
+@media(max-width:350px){.weigh b{font-size:2.9rem}.weigh button{width:2.75rem;height:2.75rem}#log .plate{padding-inline:1rem}#log .wrap>*,#log .logger>*{min-width:0}.log-demo{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:350px){#details,#log{overflow-x:clip}}

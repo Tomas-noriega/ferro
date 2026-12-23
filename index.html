@@ -2,27 +2,31 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <!-- Three.js for the 3D hero, loaded at runtime (see src/lib/ferroModel.ts). Must come before any module script. -->
+    <!-- Three.js for the 3D hero, loaded at runtime (see src/lib/icon3d.ts). Must come before any module script. -->
     <script type="importmap">
-      {"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}
+      {"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"}}
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0e0e10" />
+    <meta name="theme-color" content="#0b0b0c" />
     <!-- Safari App Store banner: added at build time when VITE_APP_STORE_ID is set (vite.config.ts). -->
-    <title>Ferrolith: No guesswork. Just PRs.</title>
+    <title>Ferrolith: Of Iron and Stone</title>
     <meta name="description" content="Ferrolith is an iPhone lifting app that films your sets, tracks the movement and coaches you from what you actually lift." />
-    <meta property="og:title" content="Ferrolith: No guesswork. Just PRs." />
-    <meta property="og:description" content="Film your sets. Get coached from them." />
+    <meta property="og:title" content="Ferrolith: Of Iron and Stone" />
+    <meta property="og:description" content="No guesswork. Just PRs. Film your sets and get coached from what you actually lift." />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="https://tomas-noriega.github.io/ferro/media/og.jpg" />
+    <meta property="og:url" content="https://ferrolith.co/" />
+    <link rel="canonical" href="https://ferrolith.co/" />
+    <meta property="og:image" content="https://ferrolith.co/media/share.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Ferrolith: Of Iron and Stone. No guesswork. Just PRs." />
     <meta name="twitter:card" content="summary_large_image" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!-- Display: Archivo at its widest (thin, extended caps).
-         Accent: Instrument Serif italic. Text + labels: Geist / Geist Mono. -->
+    <!-- The app's fonts: titles are our own font in src/fonts, Black Ops One numbers, Big Shoulders Stencil labels, Barlow Condensed text. -->
     <link
-      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,200..500&family=Instrument+Serif:ital@0;1&family=Geist:wght@300..600&family=Geist+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Big+Shoulders+Stencil+Display:wght@800;900&family=Black+Ops+One&family=Rubik:wght@900&display=swap"
       rel="stylesheet"
     />
     <link rel="icon" type="image/png" href="/media/favicon.png" />

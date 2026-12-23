@@ -16,8 +16,9 @@ function appStoreBanner(): Plugin {
 }
 
 export default defineConfig({
-  // Served as a GitHub Pages project site: https://tomas-noriega.github.io/ferro/
-  base: '/ferro/',
+  // Served by GitHub Pages at the root of https://ferrolith.co. The domain itself is set in the
+  // repo's Settings > Pages (deploys through Actions ignore a CNAME file).
+  base: '/',
   plugins: [react(), tailwindcss(), appStoreBanner()],
   build: {
     // Frame sequence and loop video live in public/ and are served as-is.
