@@ -2,6 +2,9 @@
  * The scroll ride under the title: the camera flies into his phone, a set gets filmed on his screen, and the page
  * carries on at "Film a set". It runs backwards too. The flight follows the scroll position; the set doesn't: there, one
  * scroll, swipe or key press is one whole rep, so the bar never stops halfway.
+ *
+ * On phones and tablets the page is never held: Safari doesn't report touches while the page is still gliding, so a held
+ * page could trap a quick flick. There, each rep gets a screen's length of page, with a stop the browser itself lands on.
  */
 export type Flight = {
   /** 0 at the title, 1 when his screen fills yours. */
@@ -21,8 +24,8 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
 const grind = (t: number) => (t < 0.35 ? smooth(t / 0.35) * 0.42 : t < 0.75 ? 0.42 + (t - 0.35) * 0.3 : 0.54 + smooth((t - 0.75) / 0.25) * 0.46);
 /** The share of each rep spent going down. */
 const DOWN = 0.42;
-/** How far the ride goes, in hundredths of the screen: the set starts at SET, and each rep holds the page STEP further on. */
-const RUN = 288, SET = 198, STEP = 12;
+/** Where the set starts, in hundredths of the screen. */
+const SET = 198;
 /** From here on (of `e`) the camera is on its way in, and the icon can't be turned. */
 export const TAKEOFF = 0.004;
 /** Seconds the finished set stays put before a scroll can move the page on. */
@@ -32,6 +35,10 @@ export function startRide(run: HTMLElement, flight: Flight, speeds: number[], la
   const $ = <T extends HTMLElement>(q: string) => run.querySelector<T>(q)!;
   const hero = $('.hero'), icon = $('.icon'), wrap = $('.hero .wrap'), hint = $('.hint'), stick = $('.stick'), view = $('.view'), hud = $('.hud'), count = $('.count'), num = $('.count b'), speed = $('.count span');
   const can = $<HTMLCanvasElement>('.view canvas'), g = can.getContext('2d')!, words = [...run.querySelectorAll<HTMLElement>('.say p')], bars = [...run.querySelectorAll<HTMLElement>('.reps i')], REPS = speeds.length;
+  // In hundredths of the screen: how much page each rep gets, and how far the whole ride goes.
+  const touch = matchMedia('(pointer: coarse)').matches, STEP = touch ? 100 : 12, RUN = SET + STEP * REPS + 30;
+  const stops = touch ? Array.from({length: REPS + 1}, () => { const i = document.createElement('i'); i.className = 'rep-stop'; run.append(i); return i; }) : [];
+  if (touch) document.documentElement.classList.add('rep-stops');
   let vw = 1, vh = 1, H = 1, total = 1, pos = 0, last = -1, s = 0, drawn = -1, before = 0, full = false, raf = 0, frames = 0;
   let css = {accent: '#ffd60a', hi: '#fff3a0', lo: '#8a6a00', glow: '255 200 40'};
 
@@ -39,6 +46,7 @@ export function startRide(run: HTMLElement, flight: Flight, speeds: number[], la
     H = hero.offsetHeight; vw = innerWidth; vh = stick.clientHeight || innerHeight; run.style.setProperty('--hero', `${H}px`);
     // Measured with the phone's address bar hidden, so the page doesn't jump when the bar slides away.
     run.style.height = `calc(${H}px + ${RUN}lvh)`; total = run.offsetHeight - vh;
+    stops.forEach((i, rep) => { const skip = Math.max(0, H - vh); i.style.top = `${skip + ((SET + STEP * rep) / RUN) * (total - skip)}px`; });
     const d = Math.min(devicePixelRatio || 1, 2); can.width = vw * d; can.height = vh * d; g.setTransform(d, 0, 0, d, 0, 0); last = -1;
   };
   const sizes = new ResizeObserver(size); sizes.observe(stick); sizes.observe(hero); size();
@@ -101,7 +109,7 @@ export function startRide(run: HTMLElement, flight: Flight, speeds: number[], la
   };
   const hold = () => {
     const x = repHere(), from = was; was = x;
-    if (bar) return;
+    if (bar || touch) return;
     if (held === null) {
       if (leaving) { if (x > REPS + 0.05 || x < -0.05) leaving = 0; else if ((leaving > 0 && x < REPS - 0.3) || (leaving < 0 && x > 0.3)) { held = leaving > 0 ? REPS : 0; leaving = 0; } }
       else if (from === null) { if (x >= 0 && x <= REPS) held = Math.round(x); }
@@ -117,8 +125,8 @@ export function startRide(run: HTMLElement, flight: Flight, speeds: number[], la
     if (held === null || e.ctrlKey || by < 1) return;
     if (!fresh || ask(Math.sign(e.deltaY), anew)) { if (e.cancelable) e.preventDefault(); }
   }, {passive: false, signal});
-  run.addEventListener('touchstart', (e) => { touchY = e.touches[0].clientY; touched = e.touches.length > 1 ? 2 : 0; }, {passive: true, signal});
-  run.addEventListener('touchmove', (e) => {
+  if (!touch) run.addEventListener('touchstart', (e) => { touchY = e.touches[0].clientY; touched = e.touches.length > 1 ? 2 : 0; }, {passive: true, signal});
+  if (!touch) run.addEventListener('touchmove', (e) => {
     // A swipe that brings you into the set isn't a rep yet.
     if (held === null) { touched ||= 1; return; }
     if (touched === 2) return;
@@ -177,7 +185,7 @@ export function startRide(run: HTMLElement, flight: Flight, speeds: number[], la
   };
   frame();
   return () => {
-    cancelAnimationFrame(raf); events.abort(); sizes.disconnect(); run.removeAttribute('style'); run.classList.remove('gone'); hero.removeAttribute('style'); wrap.removeAttribute('style'); icon.style.pointerEvents = '';
+    cancelAnimationFrame(raf); events.abort(); sizes.disconnect(); stops.forEach((i) => i.remove()); document.documentElement.classList.remove('rep-stops'); run.removeAttribute('style'); run.classList.remove('gone'); hero.removeAttribute('style'); wrap.removeAttribute('style'); icon.style.pointerEvents = '';
     flight.e = 0; flight.covered = false;
   };
 }

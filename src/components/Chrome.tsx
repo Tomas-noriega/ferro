@@ -38,9 +38,7 @@ export function Closing() {
 export function Footer() {
   return (
     <footer className="wrap">
-      <span>
-        Made by <a href={brand.founderUrl}>{brand.founder}</a>
-      </span>
+      <span>Made by {brand.founder}</span>
       <span>{brand.dataNote}</span>
     </footer>
   );

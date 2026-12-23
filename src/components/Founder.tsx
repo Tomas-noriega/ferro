@@ -8,7 +8,7 @@ export function Founder() {
       <div className="wrap">
         <Title lines={founder.heading} />
         <Plate>
-          <img src={founder.photo} alt={founder.photoAlt} width="800" height="1000" loading="lazy" decoding="async" />
+          <img src={founder.photo} alt={founder.photoAlt} width="800" height="800" loading="lazy" decoding="async" />
           <div>
           <blockquote>{founder.words.map((p) => <p key={p}>{p}</p>)}</blockquote>
           <p className="by-line"><b className="shine">{brand.founder}</b><span>{founder.role}</span></p>
