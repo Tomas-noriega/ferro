@@ -63,7 +63,8 @@ export function startDive(box: HTMLElement, aim: Aim): () => void {
   const frame = () => {
     raf = requestAnimationFrame(frame);
     steer();
-    const goal = here();
+    // Locked on, the picture stays put even if a finger is still dragging the page.
+    const goal = grip.still() ? LOCK : here();
     if (pos === null || Math.abs(goal - pos) > 4) pos = goal;
     // The camera waits a moment for the row to bring her over.
     const next = goal > pos && pos <= READY + 0.01 && aim.off > 24 ? Math.min(goal, READY) : goal;

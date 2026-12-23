@@ -167,7 +167,7 @@ export function startRide(run: HTMLElement, flight: Flight, speeds: number[], la
     raf = requestAnimationFrame(frame);
     const dt = Math.min(0.05, Math.max(0, (now - before) / 1000)); before = now;
     hold();
-    const box = run.getBoundingClientRect(), skip = skipped(), goal = clamp((-box.top - skip) / (total - skip));
+    const box = run.getBoundingClientRect(), skip = skipped(), goal = touch && held !== null ? (SET + STEP * held) / RUN : clamp((-box.top - skip) / (total - skip));
     if (box.bottom < -50 && pos === goal) { flight.covered = true; return; }
     // Spun round, the icon turns back to face you before the camera flies in. The page stays pinned, so it only waits a moment.
     const front = 1 - span(flight.away, 0.6, 1), next = goal > pos && box.bottom > 0 ? Math.max(pos, Math.min(goal, (6 + 149 * (0.08 + 0.92 * front)) / RUN + (front === 1 ? 1 : 0))) : goal;
