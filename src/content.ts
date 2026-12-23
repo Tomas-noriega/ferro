@@ -345,6 +345,8 @@ export const founder = {
     'I wanted a tool that could help me reach my goals with reliable coaching along the way.',
   ],
   role: 'Founder',
+  photo: `${BASE}media/app/founder.jpg`,
+  photoAlt: 'Tomas in a white tank top and lifting straps, taking a mirror photo',
   links: [{name: 'Instagram', url: 'https://www.instagram.com/noriegatomas_07/'}, {name: 'LinkedIn', url: 'https://www.linkedin.com/in/tomasnoriega'}],
 };
 export const closing = {

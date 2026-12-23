@@ -298,3 +298,5 @@ section[id]{scroll-margin-top:0}
 @media(max-width:350px){header .wrap{gap:.8rem}header .logo{font-size:1.15rem}header .btn{font-size:.72rem;padding:0 .45rem;gap:.35rem}}
 @media(max-width:350px){.weigh b{font-size:2.9rem}.weigh button{width:2.75rem;height:2.75rem}#log .plate{padding-inline:1rem}#log .wrap>*,#log .logger>*{min-width:0}.log-demo{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:350px){#details,#log{overflow-x:clip}}
+#founder .plate{display:grid;grid-template-columns:minmax(0,22rem) minmax(0,1fr);gap:clamp(1.5rem,4vw,3.5rem);align-items:center}#founder img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--accent);box-shadow:0 0 50px rgb(var(--glow)/.18)}
+@media(max-width:860px){#founder .plate{grid-template-columns:minmax(0,1fr)}}
