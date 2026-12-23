@@ -1,10 +1,11 @@
+import {makeGrip} from './grip';
+
 /**
  * The scroll ride under the title: the camera flies into his phone, a set gets filmed on his screen, and the page
  * carries on at "Film a set". It runs backwards too. The flight follows the scroll position; the set doesn't: there, one
  * scroll, swipe or key press is one whole rep, so the bar never stops halfway.
  *
- * On phones and tablets the page is never held: Safari doesn't report touches while the page is still gliding, so a held
- * page could trap a quick flick. There, each rep gets a screen's length of page, with a stop the browser itself lands on.
+ * On phones and tablets the page is locked while the set is on (lib/grip.ts), so even the quickest flick is a rep.
  */
 export type Flight = {
   /** 0 at the title, 1 when his screen fills yours. */
@@ -36,9 +37,7 @@ export function startRide(run: HTMLElement, flight: Flight, speeds: number[], la
   const hero = $('.hero'), icon = $('.icon'), wrap = $('.hero .wrap'), hint = $('.hint'), stick = $('.stick'), view = $('.view'), hud = $('.hud'), count = $('.count'), num = $('.count b'), speed = $('.count span');
   const can = $<HTMLCanvasElement>('.view canvas'), g = can.getContext('2d')!, words = [...run.querySelectorAll<HTMLElement>('.say p')], bars = [...run.querySelectorAll<HTMLElement>('.reps i')], REPS = speeds.length;
   // In hundredths of the screen: how much page each rep gets, and how far the whole ride goes.
-  const touch = matchMedia('(pointer: coarse)').matches, STEP = touch ? 100 : 12, RUN = SET + STEP * REPS + 30;
-  const stops = touch ? Array.from({length: REPS + 1}, () => { const i = document.createElement('i'); i.className = 'rep-stop'; run.append(i); return i; }) : [];
-  if (touch) document.documentElement.classList.add('rep-stops');
+  const touch = matchMedia('(pointer: coarse)').matches, STEP = 12, RUN = SET + STEP * REPS + 30;
   let vw = 1, vh = 1, H = 1, total = 1, pos = 0, last = -1, s = 0, drawn = -1, before = 0, full = false, raf = 0, frames = 0;
   let css = {accent: '#ffd60a', hi: '#fff3a0', lo: '#8a6a00', glow: '255 200 40'};
 
@@ -46,7 +45,6 @@ export function startRide(run: HTMLElement, flight: Flight, speeds: number[], la
     H = hero.offsetHeight; vw = innerWidth; vh = stick.clientHeight || innerHeight; run.style.setProperty('--hero', `${H}px`);
     // Measured with the phone's address bar hidden, so the page doesn't jump when the bar slides away.
     run.style.height = `calc(${H}px + ${RUN}lvh)`; total = run.offsetHeight - vh;
-    stops.forEach((i, rep) => { const skip = Math.max(0, H - vh); i.style.top = `${skip + ((SET + STEP * rep) / RUN) * (total - skip)}px`; });
     const d = Math.min(devicePixelRatio || 1, 2); can.width = vw * d; can.height = vh * d; g.setTransform(d, 0, 0, d, 0, 0); last = -1;
   };
   const sizes = new ResizeObserver(size); sizes.observe(stick); sizes.observe(hero); size();
@@ -92,7 +90,7 @@ export function startRide(run: HTMLElement, flight: Flight, speeds: number[], la
   // While a set is on, the page is held at the last whole rep, `held`, and each scroll asks for the next one.
   const seconds = (rep: number) => (rep === REPS - 1 ? 2.1 : 1.05 + rep * 0.06);
   // `bar`: the scroll bar or a link has the page, so leave it alone.
-  let held: number | null = null, leaving = 0, was: number | null = null, wheelAt = 0, wheelBy = 0, touchY = 0, touched = 0, rested = 0, bar = false;
+  let held: number | null = null, leaving = 0, was: number | null = null, wheelAt = 0, wheelBy = 0, touchY = 0, touched = 0, rested = 0, lastY = 0, bar = false;
   const skipped = () => Math.max(0, H - vh);
   /** The page's scroll position at a rep. */
   const stop = (rep: number) => scrollY + run.getBoundingClientRect().top + skipped() + ((SET + STEP * rep) / RUN) * (total - skipped());
@@ -103,23 +101,42 @@ export function startRide(run: HTMLElement, flight: Flight, speeds: number[], la
    */
   const ask = (way: number, anew = true): boolean => {
     if (held === null) return false;
+    if (touch) {
+      // Quick flicks add up: the bar speeds up to keep pace.
+      if (held + way >= 0 && held + way <= REPS) { held += way; return true; }
+      // The next swipe after the set moves on to the next section, or back out to the title.
+      if (s === held && rested > 0.35) { if (way < 0) fly(-1); else { held = null; leaving = 1; grip.glide(() => scrollY + run.getBoundingClientRect().bottom, 1.1, () => { leaving = 0; was = null; grip.free(); }); } }
+      return true;
+    }
     if (held + way < 0 || held + way > REPS) { if (!anew || s !== held || rested < REST) return true; held = null; leaving = way; return false; }
     if (Math.abs(held - s) < 0.45) held += way;
     return true;
   };
+  const grip = makeGrip((way) => ask(way), true);
+  /** One swipe on the title flies the camera all the way in, and one swipe back flies it out again. */
+  const fly = (way: number) => {
+    held = null; leaving = way;
+    grip.glide(() => (way > 0 ? stop(0) : scrollY + run.getBoundingClientRect().top), way > 0 ? 2 : 1.6, () => {
+      leaving = 0; was = null; if (way > 0) { held = was = 0; if (touch) { grip.hold(stop(0)); return; } } grip.free();
+    });
+  };
   const hold = () => {
+    grip.tick();
     const x = repHere(), from = was; was = x;
-    if (bar || touch) return;
+    if (bar || (leaving && grip.on())) return;
+    const y = -run.getBoundingClientRect().top, moved = y - lastY; lastY = y;
+    if (held === null && from !== null && y > 4 && x < -0.02 && Math.abs(moved) > 1 && Math.abs(moved) < vh) { fly(Math.sign(moved)); return; }
     if (held === null) {
       if (leaving) { if (x > REPS + 0.05 || x < -0.05) leaving = 0; else if ((leaving > 0 && x < REPS - 0.3) || (leaving < 0 && x > 0.3)) { held = leaving > 0 ? REPS : 0; leaving = 0; } }
       else if (from === null) { if (x >= 0 && x <= REPS) held = Math.round(x); }
-      else if (from < 0 && x >= 0 && x < REPS + 6) held = 0;
-      else if (from > REPS && x <= REPS && x > -6) held = REPS;
+      else if (from < 0 && x >= 0 && x < REPS + (touch ? 20 : 6)) held = 0;
+      else if (from > REPS && x <= REPS && x > (touch ? -20 : -6)) held = REPS;
     }
+    if (touch) { if (held !== null) { grip.hold(stop(held)); was = held; } return; }
     if (held !== null && Math.abs(x - held) * STEP * vh > 100) { scrollTo(0, stop(held)); was = held; }
   };
   const events = new AbortController(), {signal} = events;
-  run.addEventListener('wheel', (e) => {
+  if (!touch) run.addEventListener('wheel', (e) => {
     // A trackpad keeps sending its fading glide after your fingers lift: that's still the same scroll.
     const now = e.timeStamp, by = Math.abs(e.deltaY), anew = now - wheelAt > 140 || by > wheelBy * 1.5 + 6, fresh = anew || (by >= wheelBy && by >= 50); wheelAt = now; wheelBy = by;
     if (held === null || e.ctrlKey || by < 1) return;
@@ -137,10 +154,10 @@ export function startRide(run: HTMLElement, flight: Flight, speeds: number[], la
   addEventListener('keydown', (e) => {
     const way = ['ArrowDown', 'PageDown'].includes(e.key) || (e.key === ' ' && !e.shiftKey) ? 1 : ['ArrowUp', 'PageUp'].includes(e.key) || e.key === ' ' ? -1 : 0;
     if (e.key === 'Home' || e.key === 'End') jump();
-    else if (way && held !== null && !(e.target as Element).closest?.('a,button,input,dialog') && ask(way, !e.repeat)) e.preventDefault();
+    else if (!touch && way && held !== null && !(e.target as Element).closest?.('a,button,input,dialog') && ask(way, !e.repeat)) e.preventDefault();
   }, {signal});
   // Menu links, tabbing to something else and dragging the scroll bar all go where they like.
-  const jump = () => { held = null; leaving = 0; bar = true; setTimeout(() => { bar = false; was = null; }, 400); };
+  const jump = () => { grip.free(); held = null; leaving = 0; bar = true; setTimeout(() => { bar = false; was = null; }, 400); };
   addEventListener('click', (e) => { if ((e.target as Element).closest?.('a[href^="#"]')) jump(); }, {capture: true, signal});
   addEventListener('focusin', (e) => { if (!run.contains(e.target as Node) && !(e.target as Element).closest('header')) jump(); }, {signal});
   addEventListener('pointerdown', (e) => { bar = e.pointerType === 'mouse' && e.clientX >= document.documentElement.clientWidth; if (bar) { held = null; leaving = 0; } }, {signal});
@@ -158,7 +175,7 @@ export function startRide(run: HTMLElement, flight: Flight, speeds: number[], la
     // The color can change further down the page.
     if (frames++ % 40 === 0) { const c = getComputedStyle(run), v = (n: string, d: string) => c.getPropertyValue(n).trim() || d, next = {accent: v('--accent', css.accent), hi: v('--hi', css.hi), lo: v('--lo', css.lo), glow: v('--glow', css.glow)}; if (next.accent !== css.accent) last = -1; css = next; }
     const at = pos * RUN, zoom = span(at, 6, 155), out = 1 - span(zoom, 0.02, 0.3);
-    flight.e = zoom < 0.5 ? 2 * zoom * zoom : 1 - (2 - 2 * zoom) ** 2 / 2; flight.covered = zoom >= 1;
+    flight.e = zoom < 0.5 ? 2 * zoom * zoom : 1 - (2 - 2 * zoom) ** 2 / 2; flight.covered = zoom >= 1; icon.style.visibility = zoom >= 1 ? 'hidden' : ''; // It would peek out behind the iPhone's clock.
     // Until the camera sets off, the icon can still be turned.
     run.classList.toggle('gone', zoom > 0.5); icon.style.pointerEvents = flight.e > TAKEOFF ? 'none' : '';
     hero.style.setProperty('--shade', String(out)); wrap.style.opacity = String(out);
@@ -185,7 +202,7 @@ export function startRide(run: HTMLElement, flight: Flight, speeds: number[], la
   };
   frame();
   return () => {
-    cancelAnimationFrame(raf); events.abort(); sizes.disconnect(); stops.forEach((i) => i.remove()); document.documentElement.classList.remove('rep-stops'); run.removeAttribute('style'); run.classList.remove('gone'); hero.removeAttribute('style'); wrap.removeAttribute('style'); icon.style.pointerEvents = '';
+    cancelAnimationFrame(raf); events.abort(); sizes.disconnect(); grip.free(); run.removeAttribute('style'); run.classList.remove('gone'); hero.removeAttribute('style'); wrap.removeAttribute('style'); icon.style.pointerEvents = icon.style.visibility = '';
     flight.e = 0; flight.covered = false;
   };
 }

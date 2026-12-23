@@ -1,8 +1,10 @@
 /**
  * From "Eight colors" to "Your level": the row brings her to the middle, the camera flies into her picture, and she pulls
- * back into her place in the next section. It follows the scroll, so it runs backwards too.
+ * back into her place in the next section. The page stops once the camera has locked on; one more swipe plays the whole
+ * move. Going back up plays it backwards.
  */
 import {bake, lookOf} from './bake';
+import {makeGrip} from './grip';
 
 export type Aim = {
   /** The row should bring her to the middle. */
@@ -18,6 +20,8 @@ const span = (v: number, a: number, b: number) => clamp((v - a) / (b - a));
 const smooth = (t: number) => t * t * (3 - 2 * t);
 /** In screens of scrolling: the row stops on her by READY, the zoom ends at RUN, and she's in her place by HOME. */
 const READY = 0.15, RUN = 1.15, TURN = RUN + 0.25, HOME = RUN + 0.92;
+/** Where the page waits, locked on her, and how many seconds the move takes. */
+const LOCK = 0.34, MOVE = 1.9;
 
 export function startDive(box: HTMLElement, aim: Aim): () => void {
   const $ = <T extends HTMLElement>(q: string) => box.querySelector<T>(q)!;
@@ -36,9 +40,30 @@ export function startDive(box: HTMLElement, aim: Aim): () => void {
   const paint = (n: number, art: HTMLElement | null | undefined) => { if (!art) return; const look = lookOf(art); if (looks[n] === look) return; looks[n] = look; bake(cans[n], art).catch(() => { looks[n] = ''; }); };
   const place = (x: number, y: number, w: number) => { her.style.transform = `translate3d(${x - w / 2}px,${y - w / 2}px,0) scale(${w / S})`; };
 
+  let was: number | null = null, go = 0, lockedAt = 0, loose = 0;
+  const here = () => (vh - h - run.getBoundingClientRect().top) / vh, spot = (p: number) => scrollY + (p - here()) * vh;
+  const grip = makeGrip((way) => {
+    if (way > 0) go = 1;
+    else { go = 0; grip.glide(() => spot(-0.45), 0.8, () => { grip.free(); was = null; }); }
+  }, true);
+  const lock = () => { grip.hold(spot(LOCK)); lockedAt = performance.now(); go = 0; };
+  const steer = () => {
+    grip.tick(); const p = here(), from = was; was = p;
+    // Menu links and tabbing go where they like.
+    if (performance.now() < loose) return;
+    if (go && (aim.off < 24 || performance.now() - lockedAt > 900)) { go = 0; grip.glide(() => spot(HOME), MOVE, () => { grip.free(); was = null; }); }
+    if (grip.on() || from === null || Math.abs(p - from) > 1.5) return;
+    if (from < 0 && p >= 0 && p < HOME) lock();
+    else if (from >= HOME - 0.1 && p < HOME - 0.1 && p > LOCK) grip.glide(() => spot(LOCK), MOVE, lock);
+  };
+  const events = new AbortController(), letGo = () => { grip.free(); go = 0; was = null; loose = performance.now() + 400; };
+  addEventListener('click', (e) => { if ((e.target as Element).closest?.('a[href^="#"]')) letGo(); }, {capture: true, signal: events.signal});
+  addEventListener('focusin', (e) => { if (grip.on() && !run.contains(e.target as Node) && !(e.target as Element).closest('header')) letGo(); }, {signal: events.signal});
+
   const frame = () => {
     raf = requestAnimationFrame(frame);
-    const goal = (vh - h - run.getBoundingClientRect().top) / vh;
+    steer();
+    const goal = here();
     if (pos === null || Math.abs(goal - pos) > 4) pos = goal;
     // The camera waits a moment for the row to bring her over.
     const next = goal > pos && pos <= READY + 0.01 && aim.off > 24 ? Math.min(goal, READY) : goal;
@@ -81,5 +106,5 @@ export function startDive(box: HTMLElement, aim: Aim): () => void {
     to.style.opacity = String(smooth(span(z, 0.45, 0.95))); her.style.opacity = String(fade);
   };
   frame();
-  return () => { cancelAnimationFrame(raf); sizes.disconnect(); aim.on = false; box.classList.remove('away'); for (const el of [run, hold, world, lens, her]) el.removeAttribute('style'); };
+  return () => { cancelAnimationFrame(raf); events.abort(); grip.free(); sizes.disconnect(); aim.on = false; box.classList.remove('away'); for (const el of [run, hold, world, lens, her]) el.removeAttribute('style'); };
 }

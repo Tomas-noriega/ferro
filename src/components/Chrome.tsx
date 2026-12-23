@@ -1,5 +1,5 @@
 import {brand, closing, nav} from '../content';
-import {Cta, Title} from './Metal';
+import {Cta, Share, Title} from './Metal';
 
 export function Header() {
   return (
@@ -15,6 +15,7 @@ export function Header() {
             </a>
           ))}
         </nav>
+        <Share short />
         <Cta short />
       </div>
     </header>
@@ -26,7 +27,10 @@ export function Closing() {
     <section className="end">
       <div className="wrap">
         <Title lines={closing.heading} />
-        <Cta />
+        <div className="end-row">
+          <Cta />
+          <Share />
+        </div>
       </div>
       <p className="word" aria-hidden="true">
         <span className="shine">{brand.name}</span>
