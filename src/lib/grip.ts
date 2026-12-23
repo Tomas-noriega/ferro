@@ -20,27 +20,29 @@ export type Grip = {
 export function makeGrip(step: (way: number) => void, wheel = false): Grip {
   const root = document.documentElement, phone = matchMedia('(pointer: coarse)').matches;
   let at: number | null = null, trip: {from: number; to: () => number; spent: number; last: number; long: number; done?: () => void} | null = null, events: AbortController | null = null;
-  let x0 = 0, y0 = 0, used = true, wheelAt = 0, wheelBy = 0;
+  let early: number[] = [], x0 = 0, y0 = 0, used = true, wheelAt = 0, wheelBy = 0;
 
+  /** A swipe made while the page is still settling counts as soon as it lands. */
+  const swipe = (way: number) => { if (!trip) step(way); else if (trip.spent > trip.long * 0.65) early.push(way); };
   const start = (e: TouchEvent) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; used = e.touches.length > 1; };
   const move = (e: TouchEvent) => {
     if (e.touches.length > 1) { used = true; return; }
     if (e.cancelable) e.preventDefault();
     const dx = e.touches[0].clientX - x0, dy = y0 - e.touches[0].clientY;
-    if (used || trip || Math.abs(dy) < 8 || Math.abs(dy) < Math.abs(dx)) return;
-    used = true; step(Math.sign(dy));
+    if (used || Math.abs(dy) < 8 || Math.abs(dy) < Math.abs(dx)) return;
+    used = true; swipe(Math.sign(dy));
   };
   const roll = (e: WheelEvent) => {
     if (e.ctrlKey) return;
     if (e.cancelable) e.preventDefault();
     // A trackpad keeps sending its fading glide after your fingers lift: that's still the same scroll.
     const now = e.timeStamp, by = Math.abs(e.deltaY), anew = now - wheelAt > 140 || by > wheelBy * 1.5 + 6; wheelAt = now; wheelBy = by;
-    if (anew && by >= 1 && !trip) step(Math.sign(e.deltaY));
+    if (anew && by >= 1) swipe(Math.sign(e.deltaY));
   };
   const key = (e: KeyboardEvent) => {
     const way = ['ArrowDown', 'PageDown'].includes(e.key) || (e.key === ' ' && !e.shiftKey) ? 1 : ['ArrowUp', 'PageUp'].includes(e.key) || e.key === ' ' ? -1 : 0;
     if (!way || (e.target as Element).closest?.('a,button,input,dialog')) return;
-    e.preventDefault(); if (!e.repeat && !trip) step(way);
+    e.preventDefault(); if (!e.repeat) swipe(way);
   };
   const grab = () => {
     if (events) return;
@@ -49,18 +51,18 @@ export function makeGrip(step: (way: number) => void, wheel = false): Grip {
     if (wheel) { addEventListener('wheel', roll, {passive: false, signal}); addEventListener('keydown', key, {signal}); }
     if (phone) root.classList.add('held');
   };
-  const free = () => { at = trip = null; events?.abort(); events = null; root.classList.remove('held'); };
+  const free = () => { at = trip = null; early = []; events?.abort(); events = null; root.classList.remove('held'); };
 
   return {
     on: () => at !== null || trip !== null, free,
     hold: (y) => { trip = null; at = y; grab(); if (Math.abs(scrollY - y) > 1) scrollTo(0, y); },
-    glide: (to, seconds, done) => { trip = {from: scrollY, to, spent: 0, last: performance.now(), long: seconds * 1000, done}; at = null; grab(); },
+    glide: (to, seconds, done) => { early = []; trip = {from: scrollY, to, spent: 0, last: performance.now(), long: seconds * 1000, done}; at = null; grab(); },
     tick: () => {
       if (trip) {
         // On a slow phone the move takes longer instead of skipping ahead.
         const now = performance.now(); trip.spent += Math.min(40, now - trip.last); trip.last = now;
         const t = Math.min(1, trip.spent / trip.long); scrollTo(0, trip.from + (trip.to() - trip.from) * ease(t));
-        if (t === 1) { const {done} = trip; trip = null; if (done) done(); else free(); }
+        if (t === 1) { const {done} = trip; trip = null; if (done) done(); else free(); const late = early; early = []; if (at !== null) late.forEach(step); }
       } else if (at !== null && Math.abs(scrollY - at) > 1) scrollTo(0, at);
     },
   };
