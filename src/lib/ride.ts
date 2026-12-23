@@ -44,7 +44,7 @@ export function startRide(run: HTMLElement, flight: Flight, speeds: number[], la
   const size = () => {
     H = hero.offsetHeight; vw = innerWidth; vh = stick.clientHeight || innerHeight; run.style.setProperty('--hero', `${H}px`);
     // Measured with the phone's address bar hidden, so the page doesn't jump when the bar slides away.
-    run.style.height = `calc(${H}px + ${RUN}lvh)`; total = run.offsetHeight - vh;
+    run.style.height = `calc(${H}px + ${RUN} * var(--lv))`; total = run.offsetHeight - vh;
     const d = Math.min(devicePixelRatio || 1, 2); can.width = vw * d; can.height = vh * d; g.setTransform(d, 0, 0, d, 0, 0); last = -1;
   };
   const sizes = new ResizeObserver(size); sizes.observe(stick); sizes.observe(hero); size();

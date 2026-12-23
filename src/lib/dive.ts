@@ -31,7 +31,7 @@ export function startDive(box: HTMLElement, aim: Aim): () => void {
   const size = () => {
     vw = document.documentElement.clientWidth; vh = lens.clientHeight || innerHeight; h = hold.offsetHeight; S = Math.max(vh * 1.15, vw * 0.85);
     // Pinned by its bottom edge, so both rows have been seen before the camera sets off.
-    hold.style.top = `${vh - h}px`; run.style.height = `calc(${h}px + ${RUN * 100}lvh)`; her.style.width = her.style.height = `${S}px`;
+    hold.style.top = `${vh - h}px`; run.style.height = `calc(${h}px + ${RUN * 100} * var(--lv))`; her.style.width = her.style.height = `${S}px`;
   };
   const sizes = new ResizeObserver(size); sizes.observe(hold); sizes.observe(lens); size();
 
