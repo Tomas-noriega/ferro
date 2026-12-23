@@ -308,3 +308,5 @@ section[id]{scroll-margin-top:0}
 @media(max-width:860px){.end .send-link{width:100%}header .wrap{gap:.55rem}}
 @media(max-width:359px){header .send-link{display:none}}
 @media(max-width:860px){.hero .tagline{font-size:min(1.3rem,4.95vw);white-space:nowrap}}
+/* Narrow phones: the logo, Share and Get notified still fit on one line. */
+@media(max-width:409px){header .wrap{gap:.45rem}header .logo{font-size:1.22rem}header .btn{font-size:.72rem;padding:0 .5rem;gap:.35rem}header .send-link{padding:0 .4rem}}
