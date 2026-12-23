@@ -116,7 +116,7 @@ export function startRide(run: HTMLElement, flight: Flight, speeds: number[], la
   /** One swipe on the title flies the camera all the way in, and one swipe back flies it out again. */
   const fly = (way: number) => {
     held = null; leaving = way;
-    grip.glide(() => (way > 0 ? stop(0) : scrollY + run.getBoundingClientRect().top), way > 0 ? 2 : 1.6, () => {
+    grip.glide(() => (way > 0 ? stop(0) : scrollY + run.getBoundingClientRect().top), way > 0 ? 2.8 : 2.2, () => {
       leaving = 0; was = null; if (way > 0) { held = was = 0; if (touch) { grip.hold(stop(0)); return; } } grip.free();
     });
   };

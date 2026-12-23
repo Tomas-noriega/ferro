@@ -9,11 +9,23 @@ export function Film() {
   const {set, form} = film;
   const fastest = Math.max(...set.speeds);
 
-  // The speed bars fill up when they come on screen.
+  // The speed bars fill up when they come on screen. After a refresh the browser goes straight back to them, so they wait
+  // until the page has finished loading and runs smoothly: otherwise they'd fill before anyone could see it.
   useEffect(() => {
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && setSeen(true), {threshold: 0.4});
+    let raf = 0;
+    const io = new IntersectionObserver(([e]) => {
+      cancelAnimationFrame(raf);
+      if (!e.isIntersecting) return;
+      const start = performance.now();
+      let last = start, calm = 0;
+      const wait = (now: number) => {
+        calm = document.readyState === 'complete' && now - last < 120 ? calm + 1 : 0; last = now;
+        if (calm > 15 || now - start > 5000) { io.disconnect(); setSeen(true); } else raf = requestAnimationFrame(wait);
+      };
+      raf = requestAnimationFrame(wait);
+    }, {threshold: 0.4});
     io.observe(bars.current!);
-    return () => io.disconnect();
+    return () => { cancelAnimationFrame(raf); io.disconnect(); };
   }, []);
 
   return (
