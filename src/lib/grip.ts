@@ -3,6 +3,8 @@
  * can't be left gliding either, and Safari only hides touches from a page while it glides: that's how quick flicks got lost.
  */
 const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
+/** Sets off at once, keeps an even speed and only slows down to land. For moves that already start gently by themselves. */
+export const steady = (t: number) => (t < 0.7 ? t : 0.7 + (t - 0.7) - (t - 0.7) ** 2 / 0.6) / 0.85;
 
 export type Grip = {
   /** The page is held or being moved. */
@@ -10,7 +12,7 @@ export type Grip = {
   /** Keeps the page at this scroll position. */
   hold: (y: number) => void;
   /** Moves the page there by itself, then calls `done`, or lets go. */
-  glide: (to: () => number, seconds: number, done?: () => void) => void;
+  glide: (to: () => number, seconds: number, done?: () => void, curve?: (t: number) => number) => void;
   free: () => void;
   /** Call at the start of every frame. */
   tick: () => void;
@@ -19,7 +21,7 @@ export type Grip = {
 /** `step` gets 1 for a swipe on, -1 for a swipe back. `wheel`: scroll wheels, trackpads and arrow keys count as swipes too. */
 export function makeGrip(step: (way: number) => void, wheel = false): Grip {
   const root = document.documentElement, phone = matchMedia('(pointer: coarse)').matches;
-  let at: number | null = null, trip: {from: number; to: () => number; spent: number; last: number; long: number; done?: () => void} | null = null, events: AbortController | null = null;
+  let at: number | null = null, trip: {from: number; to: () => number; spent: number; last: number; long: number; done?: () => void; curve: (t: number) => number} | null = null, events: AbortController | null = null;
   let early: number[] = [], x0 = 0, y0 = 0, used = true, wheelAt = 0, wheelBy = 0;
 
   /** A swipe made while the page is still settling counts as soon as it lands. */
@@ -56,12 +58,12 @@ export function makeGrip(step: (way: number) => void, wheel = false): Grip {
   return {
     on: () => at !== null || trip !== null, free,
     hold: (y) => { trip = null; at = y; grab(); if (Math.abs(scrollY - y) > 1) scrollTo(0, y); },
-    glide: (to, seconds, done) => { early = []; trip = {from: scrollY, to, spent: 0, last: performance.now(), long: seconds * 1000, done}; at = null; grab(); },
+    glide: (to, seconds, done, curve = ease) => { early = []; trip = {from: scrollY, to, spent: 0, last: performance.now(), long: seconds * 1000, done, curve}; at = null; grab(); },
     tick: () => {
       if (trip) {
         // On a slow phone the move takes longer instead of skipping ahead.
         const now = performance.now(); trip.spent += Math.min(40, now - trip.last); trip.last = now;
-        const t = Math.min(1, trip.spent / trip.long); scrollTo(0, trip.from + (trip.to() - trip.from) * ease(t));
+        const t = Math.min(1, trip.spent / trip.long); scrollTo(0, trip.from + (trip.to() - trip.from) * trip.curve(t));
         if (t === 1) { const {done} = trip; trip = null; if (done) done(); else free(); const late = early; early = []; if (at !== null) late.forEach(step); }
       } else if (at !== null && Math.abs(scrollY - at) > 1) scrollTo(0, at);
     },

@@ -21,7 +21,7 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
 /** In screens of scrolling: the row stops on her by READY, the zoom ends at RUN, and she's in her place by HOME. */
 const READY = 0.15, RUN = 1.15, TURN = RUN + 0.25, HOME = RUN + 0.92;
 /** Where the page waits, locked on her, and how many seconds the move takes. */
-const LOCK = 0.34, MOVE = 2.7;
+const LOCK = 0.34, MOVE = 3.3;
 
 export function startDive(box: HTMLElement, aim: Aim): () => void {
   const $ = <T extends HTMLElement>(q: string) => box.querySelector<T>(q)!;

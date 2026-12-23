@@ -1,7 +1,7 @@
 /* The app's own look on the web: gold on near-black, distressed titles, stencil labels and bolted metal,
    copied from RootView.swift and AppColor.swift in the app. */
 /* The title font: Rubik Distressed (SIL Open Font License 1.1) with its smaller cracks filled in, made by mockups/worn/build.py. */
-@font-face{font-family:"Ferrolith Worn";src:url(./fonts/ferrolith-worn.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"Ferrolith Worn";src:url(./fonts/ferrolith-worn.woff) format("woff");font-weight:400;font-display:block}
 /* The app's own palettes, copied from AppColor.swift. Gold is the default. */
 :root{--name:#bdb39c;--accent:#ffd60a;--hi:#fff3a0;--lo:#8a6a00;--glow:255 200 40;--ga:.35;--text:#f4edda;--muted:#bdb39c;--top:#14120c;--bg:#0b0b0c;--cl:46 40 24;--cd:18 17 14;--edge:#5a4a18;--on:#2a1f00;--art:none;--wash:none;--wash-3d:none;
  --btn-text:var(--on);--btn:linear-gradient(var(--hi),var(--accent) 40%,var(--lo));--btn-edge:var(--hi);--btn-top:rgb(255 255 255/.5);--btn-glow:0 1px rgb(255 255 255/.25);--b0:var(--hi);--b1:var(--accent);--b2:var(--lo);--b3:#140f05;

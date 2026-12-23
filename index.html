@@ -22,11 +22,13 @@
     <meta property="og:image:alt" content="Ferrolith: Of Iron and Stone. No guesswork. Just Progress." />
     <meta name="twitter:card" content="summary_large_image" />
 
+    <!-- Our title font starts loading first, and text waits for its font (display=block) instead of showing a plain one and switching. -->
+    <link rel="preload" href="/src/fonts/ferrolith-worn.woff" as="font" type="font/woff" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <!-- The app's fonts: titles are our own font in src/fonts, Black Ops One numbers, Big Shoulders Stencil labels, Barlow Condensed text. -->
     <link
-      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Big+Shoulders+Stencil+Display:wght@800;900&family=Black+Ops+One&family=Rubik:wght@900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Big+Shoulders+Stencil+Display:wght@800;900&family=Black+Ops+One&family=Rubik:wght@900&display=block"
       rel="stylesheet"
     />
     <link rel="icon" type="image/png" href="/media/favicon.png" />
