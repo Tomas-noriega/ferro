@@ -36,8 +36,8 @@ export function startDive(box: HTMLElement, aim: Aim): () => void {
   const sizes = new ResizeObserver(size); sizes.observe(hold); sizes.observe(lens); size();
 
   // Paints her again whenever her color or level changes.
-  const looks = ['', ''], cans = [from, to];
-  const paint = (n: number, art: HTMLElement | null | undefined) => { if (!art) return; const look = lookOf(art); if (looks[n] === look) return; looks[n] = look; bake(cans[n], art).catch(() => { looks[n] = ''; }); };
+  const looks = ['', ''], cans = [from, to]; let shown: HTMLElement | null = null, ready = false;
+  const paint = (n: number, art: HTMLElement | null | undefined) => { if (!art) return; const look = lookOf(art); if (looks[n] === look) return; looks[n] = look; if (!n) ready = false; bake(cans[n], art).then(() => { if (!n && looks[0] === look) ready = true; }).catch(() => { looks[n] = ''; }); };
   const place = (x: number, y: number, w: number) => { her.style.transform = `translate3d(${x - w / 2}px,${y - w / 2}px,0) scale(${w / S})`; };
 
   let was: number | null = null, go = 0, lockedAt = 0, loose = 0;
@@ -77,6 +77,10 @@ export function startDive(box: HTMLElement, aim: Aim): () => void {
     // Her pictures are painted ahead of time, so she's there when the camera sets off.
     if (pos > -3 && pos < HOME + 3 && frames++ % 15 === 0) { paint(0, aim.card?.querySelector('.art')); paint(1, place2); }
 
+    // Another lifter was tapped: until her own picture is painted, her card shows instead of the last one's.
+    if (aim.card !== shown) { shown = aim.card; paint(0, shown?.querySelector('.art')); }
+    from.style.opacity = ready ? '' : '0';
+
     // Ready a little early, so there's no hitch as the camera sets off.
     world.style.willChange = pos > -1 && pos < HOME + 1 ? 'transform' : '';
     const z = span(pos, READY, RUN - 0.05), on = z > 0 && (back < 1 || fade > 0);
@@ -84,18 +88,20 @@ export function startDive(box: HTMLElement, aim: Aim): () => void {
       if (idle) return; idle = true; k = 1; lens.style.visibility = 'hidden'; world.style.transform = world.style.pointerEvents = world.style.opacity = ''; box.classList.remove('away');
       return;
     }
-    idle = false; lens.style.visibility = 'visible'; world.style.pointerEvents = 'none'; box.classList.toggle('away', back < 1 && fade === 1);
+    idle = false; lens.style.visibility = 'visible'; world.style.pointerEvents = grip.still() ? '' : 'none'; box.classList.toggle('away', back < 1 && fade === 1);
 
     // Where her card is with the zoom taken away.
     const base = hold.getBoundingClientRect(), art = aim.card?.querySelector('.art')?.getBoundingClientRect(), w = world.getBoundingClientRect();
     const cw = art ? art.width / k : 240, cx = art ? base.left + (art.left + art.width / 2 - w.left) / k : vw / 2, cy = art ? base.top + (art.top + art.height / 2 - w.top) / k : vh / 2;
+    // The camera aims at the middle of the row, so the page doesn't jump when another card is on its way there.
+    const row = aim.card?.closest('.lane')?.getBoundingClientRect(), ox = row ? base.left + (row.left + row.width / 2 - w.left) / k : cx;
     // Behind her the rows wait at normal size: drawing them huge is slow.
     world.style.opacity = z < 0.87 ? '' : '0';
     const mx = vw / 2, my = vh * 0.08 + S / 2, K = S / cw;
     if (z < 1) {
-      k = K ** smooth(z); const t = (k - 1) / (K - 1), x = cx + (mx - cx) * t, y = cy + (my - cy) * t;
+      k = K ** smooth(z); const t = (k - 1) / (K - 1), x = ox + (mx - ox) * t, y = cy + (my - cy) * t;
       // The whole page zooms with her, like a camera moving in.
-      world.style.transform = `translate3d(${x - base.left - (cx - base.left) * k}px,${y - base.top - (cy - base.top) * k}px,0) scale(${k})`; place(x, y, cw * k);
+      world.style.transform = `translate3d(${x - base.left - (ox - base.left) * k}px,${y - base.top - (cy - base.top) * k}px,0) scale(${k})`; place(x + (cx - ox) * k, y, cw * k);
     } else {
       if (k !== 1) { k = 1; world.style.transform = 'translate3d(0,0,0)'; }
       // Still drifting closer while the next section comes up behind her, then back out into her place there.
