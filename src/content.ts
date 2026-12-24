@@ -29,7 +29,7 @@ export const brand = {
   ctaShort: live ? 'Download' : 'Get notified',
   ctaUrl: live
     ? app.appStoreUrl
-    : 'mailto:ferrolith.co@gmail.com?subject=Ferrolith%20launch&body=Let%20me%20know%20when%20Ferrolith%20is%20on%20the%20App%20Store.',
+    : 'mailto:support@ferrolith.co?subject=Ferrolith%20launch&body=Let%20me%20know%20when%20Ferrolith%20is%20on%20the%20App%20Store.',
   founder: 'Tomas Noriega',
   share: {label: 'Share Ferrolith', copy: 'Copy this link', copied: 'Link copied', title: 'Ferrolith', text: 'No guesswork. Just Progress.', url: 'https://ferrolith.co/'},
   dataNote: 'Your log is stored on your phone. Feed accounts and posts are stored online.',
