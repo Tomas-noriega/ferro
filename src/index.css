@@ -314,3 +314,6 @@ section[id]{scroll-margin-top:0}
 @media(max-width:860px){.hero .tagline{font-size:min(1.3rem,4.95vw);white-space:nowrap}}
 /* Narrow phones: the logo, Share and Get notified still fit on one line. */
 @media(max-width:409px){header .wrap{gap:.45rem}header .logo{font-size:1.22rem}header .btn{font-size:.72rem;padding:0 .5rem;gap:.35rem}header .send-link{padding:0 .4rem}}
+@media(max-width:379px){header .wrap{gap:.35rem}header .logo{font-size:1.12rem}header .btn{padding:0 .35rem;gap:.25rem}header .send-link{padding:0 .3rem}}
+/* Narrow phones: the reps row in the logger fits inside its card, so the page never slides sideways. */
+@media(max-width:400px){#log .plate{padding-inline:1rem}#log .wrap>*,#log .logger>*{min-width:0}.repset{gap:.7rem}.repset div{flex:1;min-width:0;gap:.35rem;justify-content:flex-end}.repset button{flex:0 1 2.75rem;min-width:0;padding:0}}
