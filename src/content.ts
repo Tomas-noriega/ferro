@@ -254,7 +254,7 @@ export const look = {
   levels: [
     {name: 'Beginner', man: `${BASE}media/app/level_beginner.jpg`, woman: 'beginner'},
     {name: 'Gym regular', man: `${BASE}media/app/level_regular.jpg`, woman: 'regular'},
-    {name: 'Powerlifter', man: `${BASE}media/app/level_powerlifter.jpg`, woman: 'powerlifter'},
+    {name: 'Advanced lifter', man: `${BASE}media/app/level_powerlifter.jpg`, woman: 'powerlifter'},
   ],
   /** Each one is a palette in index.css. */
   colors: ['Gold', 'Red', 'Blue', 'Green', 'Purple', 'Silver', 'Rust', 'Steel'],
@@ -268,7 +268,7 @@ export const colorRows = {
   body: 'Grab a row and throw it. Tap a lifter to paint the whole site.',
   tap: 'Tap to paint',
   yours: 'Yours',
-  levels: ['Gym regular', 'Powerlifter'],
+  levels: ['Gym regular', 'Advanced lifter'],
 };
 
 /** The feed. Everyone in it is an example, with the app's own sample names. */

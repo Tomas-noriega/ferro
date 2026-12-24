@@ -83,6 +83,8 @@ fieldset{border:0;margin:0 0 1.5rem;padding:0}legend,.legend{font:800 1.25rem/1 
 .chips{display:flex;flex-wrap:wrap;gap:.6rem}.chips label{cursor:pointer}.chips input{position:absolute;opacity:0}
 .chips span{display:block;padding:.5rem 1.05rem;border-radius:99px;border:1px solid var(--edge);background:linear-gradient(rgb(var(--cl)),rgb(var(--cd)));color:var(--text);font-weight:700;transition:border-color .2s}
 .chips label:hover span{border-color:var(--accent)}.chips :checked+span{background:linear-gradient(var(--hi),var(--accent) 55%,var(--lo));color:var(--on);border-color:var(--hi);box-shadow:0 4px 14px rgb(var(--glow)/.35)}.chips :focus-visible+span{outline:2px solid var(--hi);outline-offset:3px}
+/* The three levels stay on one line on phones. */
+@media(min-width:350px) and (max-width:430px){.chips:has([name=level]){flex-wrap:nowrap;gap:.4rem}.chips:has([name=level]) label{flex:auto}.chips:has([name=level]) span{padding:.5rem .3rem;text-align:center;white-space:nowrap}}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:.5rem;margin-top:1.5rem}.week li{min-height:6.4rem;border-radius:9px;border:1px solid var(--edge);padding:.6rem .3rem;display:flex;flex-direction:column;justify-content:space-between;text-align:center;color:var(--muted);font-size:1rem;background:rgb(0 0 0/.25)}
 .week b{font:900 1.15rem/1 "Big Shoulders Stencil Display";text-transform:uppercase;overflow-wrap:anywhere}.week .on{background:linear-gradient(var(--hi),var(--accent) 45%,var(--lo));border-color:var(--hi);color:var(--on)}
 .result h3{font:400 clamp(1.8rem,3vw,2.6rem)/1 "Ferrolith Worn";margin-bottom:.7rem}
