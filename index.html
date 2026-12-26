@@ -21,6 +21,10 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Ferrolith: Of Iron and Stone. No guesswork. Just Progress." />
     <meta name="twitter:card" content="summary_large_image" />
+    <!-- Tells Google what Ferrolith is. Keep it true: no price or ratings until the app is out. -->
+    <script type="application/ld+json">
+      {"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://ferrolith.co/#brand", "name": "Ferrolith", "url": "https://ferrolith.co/", "logo": "https://ferrolith.co/media/icon.jpg", "email": "support@ferrolith.co", "founder": {"@type": "Person", "name": "Tomas Noriega"}}, {"@type": "WebSite", "@id": "https://ferrolith.co/#site", "name": "Ferrolith", "url": "https://ferrolith.co/", "publisher": {"@id": "https://ferrolith.co/#brand"}}, {"@type": "MobileApplication", "name": "Ferrolith", "description": "Ferrolith is an iPhone lifting app that films your sets, tracks the movement and coaches you from what you actually lift.", "url": "https://ferrolith.co/", "image": "https://ferrolith.co/media/icon.jpg", "operatingSystem": "iOS 17 or later", "applicationCategory": "HealthApplication", "publisher": {"@id": "https://ferrolith.co/#brand"}}]}
+    </script>
 
     <!-- Our title font starts loading first, and text waits for its font (display=block) instead of showing a plain one and switching. -->
     <link rel="preload" href="/src/fonts/ferrolith-worn.woff" as="font" type="font/woff" crossorigin />

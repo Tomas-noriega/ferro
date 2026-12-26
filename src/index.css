@@ -317,3 +317,16 @@ section[id]{scroll-margin-top:0}
 @media(max-width:379px){header .wrap{gap:.35rem}header .logo{font-size:1.12rem}header .btn{padding:0 .35rem;gap:.25rem}header .send-link{padding:0 .3rem}}
 /* Narrow phones: the reps row in the logger fits inside its card, so the page never slides sideways. */
 @media(max-width:400px){#log .plate{padding-inline:1rem}#log .wrap>*,#log .logger>*{min-width:0}.repset{gap:.7rem}.repset div{flex:1;min-width:0;gap:.35rem;justify-content:flex-end}.repset button{flex:0 1 2.75rem;min-width:0;padding:0}}
+/* Share: the arrow blurs into a check that draws itself. */
+.swap{display:grid;flex:none}.swap svg{grid-area:1/1;transition:opacity .22s,transform .22s,filter .22s}.swap svg+svg{opacity:0;transform:scale(.5);filter:blur(4px)}.swap svg+svg path{stroke-width:3;stroke-dasharray:1;stroke-dashoffset:1}
+.swap.done svg{opacity:0;transform:scale(.5);filter:blur(4px)}.swap.done svg+svg{opacity:1;transform:none;filter:none}.swap.done svg+svg path{animation:draw .35s .1s cubic-bezier(.65,0,.35,1) forwards}@keyframes draw{to{stroke-dashoffset:0}}
+/* The weight: only the digits that changed drop in. Dragging the ruler stays plain, so it never flickers. */
+.digits{display:inline-flex}.digits .shine{animation:digit .24s cubic-bezier(.16,1,.3,1)}.digits.still .shine{animation:none}@keyframes digit{from{opacity:0;transform:translateY(.3em);filter:blur(4px)}}
+/* The coach's checks draw themselves. */
+.check i svg{width:1rem;height:1rem;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.check i path{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .35s .2s cubic-bezier(.65,0,.35,1) forwards}
+/* A band of light crosses the main button once when the page opens, and again when pointed at. */
+a.btn{position:relative;overflow:hidden}a.btn:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgb(255 255 255/.55) 50%,transparent 60%);transform:translateX(-100%);pointer-events:none;animation:gleam .9s 1.6s ease-in-out}@keyframes gleam{to{transform:translateX(100%)}}
+@media(hover:hover){a.btn:hover:after{animation:gleam2 .8s ease-in-out}}@keyframes gleam2{to{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){.swap.done svg+svg path,.check i path{animation:none;stroke-dashoffset:0}.digits .shine,a.btn:after,a.btn:hover:after{animation:none}}
+/* Smallest phones: the split builder fits inside its card. */
+@media(max-width:350px){#shop .plan>*{min-width:0}#shop .plate{padding-inline:1rem}#shop .opts{grid-template-columns:repeat(3,minmax(0,1fr))}#shop .copy{grid-template-columns:repeat(6,minmax(0,1fr));gap:.3rem}#shop .edit{padding-inline:.6rem}#shop .edit button{padding:0 .1rem;font-size:1rem}}

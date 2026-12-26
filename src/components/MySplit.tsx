@@ -44,7 +44,7 @@ export function MySplit({week, onChange, goal}: {week: Week; onChange: (week: We
       </div>
       <div className="check" aria-live="polite">
         <h4>{mine.check}</h4>
-        <ul>{check(week, goal, days).map((c) => <li key={c.text} className={c.ok ? 'ok' : ''}><i aria-hidden="true">{c.ok ? '✓' : '!'}</i>{c.text}</li>)}</ul>
+        <ul>{check(week, goal, days).map((c) => <li key={c.text} className={c.ok ? 'ok' : ''}><i aria-hidden="true">{c.ok ? <svg viewBox="0 0 24 24"><path pathLength={1} d="m5 12.500 5 5 9-10.500" /></svg> : '!'}</i>{c.text}</li>)}</ul>
       </div>
       <p className="note">{mine.note}</p>
     </div>

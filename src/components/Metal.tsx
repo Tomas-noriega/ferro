@@ -49,18 +49,22 @@ export function Cta({short = false}: {short?: boolean}) {
   );
 }
 
-/** Opens the phone's own share sheet; where there isn't one, copies the link. */
+/** Opens the phone's own share sheet; where there isn't one, copies the link. The arrow turns into a check when it's done. */
 export function Share({short = false}: {short?: boolean}) {
-  const [copied, setCopied] = useState(false);
+  const [done, setDone] = useState<'' | 'shared' | 'copied'>('');
+  const finish = (how: 'shared' | 'copied') => { setDone(how); setTimeout(() => setDone(''), 2000); };
   const share = async () => {
     const {title, text, url} = brand.share;
-    if (navigator.share) return navigator.share({title, text, url}).catch(() => { /* closed without sharing */ });
-    await navigator.clipboard?.writeText(url).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); }, () => prompt(brand.share.copy, url));
+    if (navigator.share) return navigator.share({title, text, url}).then(() => finish('shared'), () => { /* closed without sharing */ });
+    await navigator.clipboard?.writeText(url).then(() => finish('copied'), () => prompt(brand.share.copy, url));
   };
   return (
     <button type="button" className={short ? 'send-link small' : 'send-link'} aria-label={short ? brand.share.label : undefined} onClick={share}>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4 4 4M7 11H5v10h14V11h-2" /></svg>
-      {copied ? <span role="status">{brand.share.copied}</span> : !short && brand.share.label}
+      <span className={done ? 'swap done' : 'swap'} aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 15V3m0 0L8 7m4-4 4 4M7 11H5v10h14V11h-2" /></svg>
+        <svg viewBox="0 0 24 24"><path pathLength={1} d="m4.500 12.500 5 5 10-11" /></svg>
+      </span>
+      {done === 'copied' ? <span role="status">{brand.share.copied}</span> : !short && brand.share.label}
     </button>
   );
 }

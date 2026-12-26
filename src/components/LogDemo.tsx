@@ -70,7 +70,7 @@ export function LogDemo() {
             <Chips name="lift" label={logDemo.fields[0]} options={logDemo.lifts.map((l, i) => ({id: String(i), name: l.name}))} value={String(lift)} onPick={(id) => pick(Number(id))} />
             <div className="weigh">
               <button type="button" aria-label="Less weight" onClick={() => setWeight(fit(weight - step))}>−</button>
-              <p><b className="shine">{weight}</b> lb</p>
+              <p><b className={held ? 'digits still' : 'digits'}>{[...String(weight)].map((d, i) => <span key={`${i}-${d}`} className="shine">{d}</span>)}</b> lb</p>
               <button type="button" aria-label="More weight" onClick={() => setWeight(fit(weight + step))}>+</button>
             </div>
             <div className={held ? 'ruler held' : 'ruler'} role="slider" tabIndex={0} aria-label={logDemo.fields[1]} aria-valuemin={min} aria-valuemax={max} aria-valuenow={weight} onKeyDown={keys} onPointerDown={down} onPointerMove={move} onPointerUp={() => setHeld(false)} onPointerCancel={() => setHeld(false)}>
